@@ -5,7 +5,7 @@
 - Serves the official storefront at `https://2427elan.com/` without a path prefix.
 - Builds the existing React/Vite storefront with `npm run build:cloudflare`.
 - Serves the storefront at the domain root (`/`) with root-relative Vite assets and the existing HashRouter.
-- Retains `/2427-COMFORTS/` as a compatibility entry URL using the same root-relative assets and supports its legacy API prefix.
+- Retains `/2427-COMFORTS/` as a compatibility entry URL using the same root-relative assets. Its early URL canonicalizer replaces the legacy pathname with the equivalent root pathname while preserving query and hash navigation.
 - Serves the storefront and its images as static Pages assets; loading the shell does not wait for Render or MongoDB.
 - Uses a narrowly routed Pages Function only for `/api/*` and the legacy `/2427-COMFORTS/api/*`. The function forwards API requests to the existing Render preview API, preserving request method, query string, body, browser `Origin`, and session cookie. It uses a fixed upstream rather than accepting a client-supplied host and disables API caching.
 - Leaves checkout and real purchases unchanged and disabled.
@@ -24,7 +24,7 @@ In the existing Cloudflare Pages project, use these build settings for `preview/
 | Root directory | `/` (repository root) |
 | Build environment variables | None required; leave `VITE_API_BASE_URL` unset |
 
-`build:cloudflare` builds the storefront with `/` as the Vite base, publishes the app at `dist/index.html`, and also writes a compatibility entry page at `dist/2427-COMFORTS/index.html`. Assets stay at the output root and are addressed from either entry path. No Wrangler package, paid Worker, secret, or database setting is required. Do not copy backend credentials or JWT/payment secrets into Pages settings.
+`build:cloudflare` builds the storefront with `/` as the Vite base, publishes the app at `dist/index.html`, and also writes a compatibility entry page at `dist/2427-COMFORTS/index.html`. That entry synchronously uses `history.replaceState` to canonicalize the legacy path without a network redirect, including when a browser follows an old cached permanent root redirect. It preserves search parameters and HashRouter fragments. Assets stay at the output root and are addressed from either entry path. No root redirect or trailing-slash redirect is generated. No Wrangler package, paid Worker, secret, or database setting is required. Do not copy backend credentials or JWT/payment secrets into Pages settings.
 
 ## Backend origin, CORS, and sessions
 
