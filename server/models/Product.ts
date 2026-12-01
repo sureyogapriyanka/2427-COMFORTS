@@ -73,7 +73,12 @@ const ProductSchema = new Schema<IProduct>(
         adminId: { type: String, required: true },
         adminEmail: { type: String, required: true },
         size: { type: String, required: true },
-        previousQuantity: { type: Number, min: 0, validate: Number.isSafeInteger, default: null },
+        previousQuantity: {
+          type: Number,
+          min: 0,
+          validate: (value: number | null) => value === null || Number.isSafeInteger(value),
+          default: null,
+        },
         newQuantity: { type: Number, required: true, min: 0, validate: Number.isSafeInteger },
         reason: { type: String, required: true, trim: true, maxlength: 300 },
         createdAt: { type: Date, required: true, default: Date.now },

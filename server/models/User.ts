@@ -6,6 +6,7 @@ export interface IUser extends Document {
   passwordHash?: string;
   role: 'customer' | 'admin';
   tokenVersion: number;
+  emailVerified: boolean;
   phone?: string;
   cart: Array<{
     catalogId: string;
@@ -32,6 +33,7 @@ const UserSchema = new Schema<IUser>(
     passwordHash: { type: String, select: false },
     role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
     tokenVersion: { type: Number, default: 0 },
+    emailVerified: { type: Boolean, default: false },
     phone: { type: String, trim: true },
     cart: [
       {

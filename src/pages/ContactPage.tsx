@@ -16,6 +16,7 @@ import {
   Ruler,
   Truck,
   RotateCcw,
+  CreditCard,
   FileText,
   LockKeyhole,
   ArrowRight,
@@ -34,8 +35,12 @@ type Tab =
 type PolicyId =
   | 'shipping-policy'
   | 'returns'
+  | 'exchanges'
+  | 'refunds'
+  | 'cancellations'
   | 'privacy'
-  | 'terms';
+  | 'terms'
+  | 'support';
 
 type ContactDetails = {
   name: string;
@@ -98,8 +103,12 @@ const WOMEN_SIZES = [
 const POLICY_IDS: PolicyId[] = [
   'shipping-policy',
   'returns',
+  'exchanges',
+  'refunds',
+  'cancellations',
   'privacy',
   'terms',
+  'support',
 ];
 
 function isPolicyId(value: string): value is PolicyId {
@@ -654,12 +663,28 @@ export function ContactPage() {
                   label: 'Returns',
                 },
                 {
+                  id: 'exchanges' as const,
+                  label: 'Exchanges',
+                },
+                {
+                  id: 'refunds' as const,
+                  label: 'Refunds',
+                },
+                {
+                  id: 'cancellations' as const,
+                  label: 'Cancellations',
+                },
+                {
                   id: 'privacy' as const,
                   label: 'Privacy',
                 },
                 {
                   id: 'terms' as const,
                   label: 'Terms',
+                },
+                {
+                  id: 'support' as const,
+                  label: 'Support',
                 },
               ].map((policy) => (
                 <button
@@ -722,22 +747,56 @@ export function ContactPage() {
                     />
 
                     <h2 className="font-display text-2xl font-medium text-elan-ink">
-                      Returns & Exchanges
+                      Returns
                     </h2>
                   </div>
 
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    The official return and exchange
-                    policy has not yet been finalized.
-                    Eligibility may depend on product
-                    category, condition, hygiene
-                    requirements and applicable law.
+                    The official returns policy has not been finalized. Eligibility, product condition requirements, hygiene restrictions, time limits and applicable-law requirements require owner and legal review.
                   </p>
 
                   <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    No automatic refunds or exchange
-                    requests are currently processed.
+                    This demo does not accept or process return requests.
                   </p>
+                </>
+              )}
+
+              {activePolicy === 'exchanges' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <RotateCcw size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Exchange Policy Draft</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Exchange eligibility, available replacement sizes, hygiene conditions, request windows and shipping responsibility have not been approved. The owner must provide these rules before publication.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">No exchange shipment is arranged by this demo website.</p>
+                </>
+              )}
+
+              {activePolicy === 'refunds' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <CreditCard size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Refund Policy Draft</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Refund eligibility, payment methods, processing times, deductions and escalation contacts are not confirmed and require owner and legal approval.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">The demo does not collect payments or issue refunds.</p>
+                </>
+              )}
+
+              {activePolicy === 'cancellations' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <RotateCcw size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Cancellation Policy Draft</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Cancellation cutoffs, order-status rules, payment reversals and customer contact steps have not been approved. The owner must define and approve these terms before orders are enabled.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">No real purchase order can currently be cancelled through this demo.</p>
                 </>
               )}
 
@@ -807,6 +866,19 @@ export function ContactPage() {
                     terms must be approved before
                     live sales begin.
                   </p>
+                </>
+              )}
+
+              {activePolicy === 'support' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <MessageSquare size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support Draft</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Official support email, phone number, postal address, service hours and response commitments have not been provided. These details must be owner-approved before publication.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">The inquiry form is a demo integration and does not guarantee a response.</p>
                 </>
               )}
 

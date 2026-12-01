@@ -82,9 +82,9 @@ export function AboutPage() {
               </h2>
               <p className="mt-2 text-sm leading-6 text-elan-sage">
                 Product, pricing, delivery and policy information shown here
-                must be confirmed by the store before launch. Account actions
-                are demo-only, contact messages are not sent, and this website
-                does not process orders or payments.
+                must be confirmed by the store before launch. Customer account
+                features require owner-approved testing, contact messages are
+                not sent, and this website does not process orders or payments.
               </p>
             </div>
           </div>

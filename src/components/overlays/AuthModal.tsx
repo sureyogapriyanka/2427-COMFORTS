@@ -19,6 +19,7 @@ import {
 import { useStore } from '../../context/StoreContext';
 import { useAuth } from '../../context/AuthContext';
 import { Logo } from '../brand/Logo';
+import { apiRequest } from '../../lib/api';
 
 type AuthMode = 'signin' | 'signup' | 'forgot';
 
@@ -84,13 +85,6 @@ export function AuthModal() {
       return;
     }
 
-    if (mode === 'forgot') {
-      setResultMessage(
-        'Password recovery is not connected yet. No reset email has been sent.'
-      );
-      return;
-    }
-
     if (mode === 'signup' && name.trim().length < 2) {
       setError('Please enter your full name.');
       return;
@@ -120,10 +114,22 @@ export function AuthModal() {
 
     setIsSubmitting(true);
     try {
+      if (mode === 'forgot') {
+        const result = await apiRequest<{ message: string }>('/auth/password-reset/request', {
+          method: 'POST',
+          body: JSON.stringify({ email: cleanEmail }),
+        });
+        setResultMessage(result.message);
+        return;
+      }
       const account = mode === 'signup'
         ? await signUp(name.trim(), cleanEmail, password)
         : await signIn(cleanEmail, password);
-      setResultMessage(`You are signed in as ${account.name}.`);
+      setResultMessage(
+        'requiresEmailVerification' in account && account.requiresEmailVerification
+          ? 'Check your email to verify your account before signing in.'
+          : `You are signed in as ${account.name}.`,
+      );
       setPassword('');
       setConfirmPassword('');
     } catch (requestError) {
@@ -234,7 +240,7 @@ export function AuthModal() {
               <strong className="text-elan-ink">
                 Account access:
               </strong>{' '}
-              Sign-in and registration require the API to be configured. Password reset is unavailable until email delivery is set up.
+                Account email verification and password reset require configured transactional email delivery.
             </p>
           </div>
 

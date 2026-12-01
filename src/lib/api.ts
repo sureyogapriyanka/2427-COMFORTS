@@ -3,6 +3,13 @@ const API_PREFIX = API_BASE_URL
   ? '/api'
   : `${import.meta.env.BASE_URL.replace(/\/$/, '')}/api`;
 
+export class ApiRequestError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = 'ApiRequestError';
+  }
+}
+
 export async function apiRequest<T>(
   path: string,
   init: RequestInit = {}
@@ -26,7 +33,7 @@ export async function apiRequest<T>(
     data?: T;
   };
   if (!response.ok || payload.success === false) {
-    throw new Error(payload.message || `The API request failed (${response.status}).`);
+    throw new ApiRequestError(payload.message || `The API request failed (${response.status}).`, response.status);
   }
   return (payload.data ?? payload) as T;
 }

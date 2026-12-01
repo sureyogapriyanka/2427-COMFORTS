@@ -13,7 +13,7 @@ import { authRouter } from './routes/authRoutes';
 import { cartRouter } from './routes/cartRoutes';
 import { categoryRouter } from './routes/categoryRoutes';
 import { contactRouter, newsletterRouter } from './routes/contactRoutes';
-import { orderRouter } from './routes/orderRoutes';
+import { orderRouter, releaseExpiredReservations } from './routes/orderRoutes';
 import { productRouter } from './routes/productRoutes';
 import { wishlistRouter } from './routes/wishlistRoutes';
 
@@ -52,7 +52,12 @@ app.use(cors({
     return callback(new Error('Origin is not allowed by CORS.'));
   },
 }));
-app.use(express.json({ limit: '20kb' }));
+app.use(express.json({
+  limit: '20kb',
+  verify(req, _res, buffer) {
+    (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buffer);
+  },
+}));
 const apiRouter = Router();
 apiRouter.use(rateLimit({
   windowMs: 60_000,
@@ -64,6 +69,12 @@ apiRouter.use(csrfProtection);
 apiRouter.use(['/auth/register', '/auth/login'], rateLimit({
   windowMs: 15 * 60_000,
   limit: 10,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+}));
+apiRouter.use(['/auth/email-verification/request', '/auth/password-reset/request'], rateLimit({
+  windowMs: 15 * 60_000,
+  limit: 5,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
 }));
@@ -129,6 +140,12 @@ if (process.env.NODE_ENV !== 'test') {
     app.listen(PORT, '0.0.0.0', () => {
       console.log(`[2427 ÉLAN API] Running on port ${PORT}`);
     });
+    const reservationCleanup = setInterval(() => {
+      void releaseExpiredReservations().catch((error: unknown) => {
+        console.error('[2427 ÉLAN API] Expired reservation cleanup failed:', error);
+      });
+    }, 60_000);
+    reservationCleanup.unref();
   })().catch((error) => {
     console.error('[2427 ÉLAN API] Startup failed:', error);
     process.exitCode = 1;

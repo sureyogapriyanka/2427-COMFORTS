@@ -6,6 +6,7 @@ import { formatINR } from '../data/catalog';
 import { useAuth } from '../context/AuthContext';
 import { useStore } from '../context/StoreContext';
 import { ProductImage } from '../components/product/ProductImage';
+import { AdminCatalogManager } from '../components/admin/AdminCatalogManager';
 
 interface AdminSummary {
   products: number;
@@ -65,6 +66,27 @@ interface AdminOrder {
   paymentStatus: string;
   orderStatus: string;
   createdAt: string;
+  trackingNumber?: string;
+  customerRequests?: Array<{
+    _id: string;
+    type: string;
+    status: string;
+    reason: string;
+    adminNote?: string;
+  }>;
+}
+
+interface AdminCustomer {
+  id: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  orderCount: number;
+}
+
+interface AdminCustomerPage {
+  customers: AdminCustomer[];
+  pagination: { page: number; limit: number; total: number };
 }
 
 interface AdminCategory {
@@ -261,7 +283,7 @@ function AdminInventoryProduct({
 }
 
 export function AdminPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading, authError } = useAuth();
   const { openOverlay } = useStore();
   const [summary, setSummary] = useState<AdminSummary | null>(null);
   const [inventory, setInventory] = useState<InventoryResponse | null>(null);
@@ -272,27 +294,39 @@ export function AdminPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [inventorySuccess, setInventorySuccess] = useState('');
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [trackingDrafts, setTrackingDrafts] = useState<Record<string, string>>({});
+  const [customerPage, setCustomerPage] = useState<AdminCustomerPage | null>(null);
+  const [customerSearch, setCustomerSearch] = useState('');
   const [categories, setCategories] = useState<AdminCategory[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+
+  const loadCustomers = useCallback(async (page = 1, search = '') => {
+    const query = new URLSearchParams({ page: String(page), limit: '100' });
+    if (search.trim()) query.set('search', search.trim());
+    const result = await apiRequest<AdminCustomerPage>(`/admin/customers?${query.toString()}`);
+    setCustomerPage(result);
+  }, []);
 
   const loadDashboard = useCallback(async () => {
     if (user?.role !== 'admin') return;
     setLoading(true);
     setError('');
     try {
-      const [nextSummary, inventoryData, history, orderPage, nextCategories] = await Promise.all([
+      const [nextSummary, inventoryData, history, orderPage, nextCategories, nextCustomers] = await Promise.all([
         apiRequest<AdminSummary>('/admin/overview'),
         apiRequest<InventoryResponse>('/admin/inventory?limit=100'),
         apiRequest<InventoryHistoryEntry[]>('/admin/inventory/history?limit=100'),
         apiRequest<AdminOrder[]>('/admin/orders?limit=50'),
         apiRequest<AdminCategory[]>('/admin/categories'),
+        apiRequest<AdminCustomerPage>('/admin/customers?limit=100'),
       ]);
       setSummary(nextSummary);
       setInventory(inventoryData);
       setInventoryHistory(history);
       setOrders(orderPage);
       setCategories(nextCategories);
+      setCustomerPage(nextCustomers);
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Unable to load the administrator dashboard.');
     } finally {
@@ -309,11 +343,13 @@ export function AdminPage() {
       setInventory(null);
       setInventoryHistory([]);
       setOrders([]);
+      setCustomerPage(null);
       setCategories([]);
       setError('');
+      if (authError) setError(authError);
       setLoading(false);
     }
-  }, [authLoading, user?.role, loadDashboard]);
+  }, [authLoading, user?.role, authError, loadDashboard]);
 
   const updateInventory = async (
     productId: string,
@@ -352,11 +388,39 @@ export function AdminPage() {
     try {
       await apiRequest(`/admin/orders/${orderId}/status`, {
         method: 'PATCH',
-        body: JSON.stringify({ orderStatus }),
+        body: JSON.stringify({
+          orderStatus,
+          ...(orderStatus === 'shipped' && trackingDrafts[orderId]?.trim()
+            ? { trackingNumber: trackingDrafts[orderId].trim() }
+            : {}),
+        }),
       });
       await loadDashboard();
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : 'Order status update failed.');
+    }
+  };
+
+  const reviewOrderRequest = async (orderId: string, requestId: string, status: string) => {
+    try {
+      await apiRequest(`/admin/orders/${encodeURIComponent(orderId)}/requests/${encodeURIComponent(requestId)}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      await loadDashboard();
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Customer order request could not be updated.');
+    }
+  };
+
+  const sendShippingEmail = async (orderId: string) => {
+    try {
+      await apiRequest(`/admin/orders/${encodeURIComponent(orderId)}/notifications/shipping`, { method: 'POST' });
+      setError('');
+      setInventorySuccess('Shipping notification sent through the configured email service.');
+    } catch (requestError) {
+      setError(requestError instanceof Error ? requestError.message : 'Shipping notification could not be sent.');
+      setInventorySuccess('');
     }
   };
 
@@ -451,6 +515,50 @@ export function AdminPage() {
                   <p className="mt-1 text-xl font-semibold text-elan-ink">{value}</p>
                 </article>
               ))}
+            </section>
+
+            <AdminCatalogManager />
+
+            <section className="mt-8 rounded-2xl border border-[#E8E1D7] bg-white p-5 sm:p-7" aria-labelledby="customers-heading">
+              <div className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                  <h2 id="customers-heading" className="font-display text-2xl text-elan-ink">Customer directory</h2>
+                  <p className="mt-1 text-xs leading-5 text-elan-muted">Read-only account list. Only names, email addresses, join dates, and order counts are shown; phone numbers and saved addresses are intentionally excluded.</p>
+                </div>
+                <form onSubmit={(event) => {
+                  event.preventDefault();
+                  void loadCustomers(1, customerSearch).catch((requestError: unknown) => setError(requestError instanceof Error ? requestError.message : 'Customer search failed.'));
+                }} className="flex w-full gap-2 sm:w-auto">
+                  <label htmlFor="admin-customer-search" className="sr-only">Search customers</label>
+                  <input id="admin-customer-search" value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} maxLength={100} className="min-h-10 min-w-0 flex-1 rounded-lg border border-[#D8D0C5] px-3 text-sm sm:w-64" placeholder="Search name or email" />
+                  <button type="submit" className="min-h-10 rounded-lg bg-elan-ink px-3 text-xs font-semibold text-elan-ivory">Search</button>
+                </form>
+              </div>
+              <div className="mt-4 divide-y divide-[#EEE7DE]">
+                {customerPage?.customers.map((customer) => (
+                  <article key={customer.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <div className="min-w-0">
+                      <p className="break-words text-sm font-semibold text-elan-ink">{customer.name}</p>
+                      <p className="break-all text-xs text-elan-muted">{customer.email}</p>
+                    </div>
+                    <p className="text-right text-xs text-elan-muted">
+                      Joined {new Date(customer.createdAt).toLocaleDateString()} · {customer.orderCount} order(s)
+                    </p>
+                  </article>
+                ))}
+                {!customerPage?.customers.length && <p className="py-5 text-sm text-elan-muted">No matching customer accounts.</p>}
+              </div>
+              {customerPage && customerPage.pagination.total > customerPage.pagination.limit && (
+                <div className="mt-4 flex items-center justify-between border-t border-[#EEE7DE] pt-4">
+                  <p className="text-xs text-elan-muted">
+                    Showing {(customerPage.pagination.page - 1) * customerPage.pagination.limit + 1}–{Math.min(customerPage.pagination.page * customerPage.pagination.limit, customerPage.pagination.total)} of {customerPage.pagination.total}
+                  </p>
+                  <div className="flex gap-2">
+                    <button type="button" disabled={customerPage.pagination.page <= 1} onClick={() => void loadCustomers(customerPage.pagination.page - 1, customerSearch).catch((requestError: unknown) => setError(requestError instanceof Error ? requestError.message : 'Customer list could not be loaded.'))} className="min-h-9 rounded-lg border border-[#D8D0C5] px-3 text-xs disabled:opacity-50">Previous</button>
+                    <button type="button" disabled={customerPage.pagination.page * customerPage.pagination.limit >= customerPage.pagination.total} onClick={() => void loadCustomers(customerPage.pagination.page + 1, customerSearch).catch((requestError: unknown) => setError(requestError instanceof Error ? requestError.message : 'Customer list could not be loaded.'))} className="min-h-9 rounded-lg border border-[#D8D0C5] px-3 text-xs disabled:opacity-50">Next</button>
+                  </div>
+                </div>
+              )}
             </section>
 
             <section className="mt-10 rounded-2xl border border-[#E8E1D7] bg-white p-5 sm:p-7" aria-labelledby="inventory-heading">
@@ -548,6 +656,7 @@ export function AdminPage() {
                         <span className="text-sm">{formatINR(order.total)}</span>
                       </div>
                       <p className="mt-1 text-xs text-elan-muted">{order.paymentStatus} · {new Date(order.createdAt).toLocaleDateString()}</p>
+                      {order.paymentStatus === 'refund_required' && <p role="alert" className="mt-2 rounded-lg bg-amber-50 p-2 text-xs text-amber-900">Payment captured after the reservation closed. Owner reconciliation/refund is required.</p>}
                       <label className="mt-3 flex items-center gap-2 text-xs text-elan-muted">
                         Status
                         <select
@@ -556,11 +665,54 @@ export function AdminPage() {
                           className="min-h-10 rounded-lg border border-[#D8D0C5] px-2 text-sm text-elan-ink"
                         >
                           <option value={order.orderStatus}>{order.orderStatus}</option>
-                          {order.orderStatus === 'placed' && <><option value="confirmed">confirmed</option><option value="cancelled">cancelled</option></>}
-                          {order.orderStatus === 'confirmed' && <><option value="shipped">shipped</option><option value="cancelled">cancelled</option></>}
+                          {order.orderStatus === 'placed' && order.paymentStatus === 'completed' && <option value="confirmed">confirmed</option>}
+                          {order.orderStatus === 'placed' && order.paymentStatus !== 'completed' && <option value="cancelled">cancelled</option>}
+                          {order.orderStatus === 'confirmed' && order.paymentStatus === 'completed' && <option value="shipped">shipped</option>}
+                          {order.orderStatus === 'confirmed' && order.paymentStatus !== 'completed' && <option value="cancelled">cancelled</option>}
                           {order.orderStatus === 'shipped' && <option value="delivered">delivered</option>}
                         </select>
                       </label>
+                      {order.orderStatus === 'confirmed' && order.paymentStatus === 'completed' && (
+                        <label className="mt-3 block text-xs text-elan-muted">
+                          Tracking reference (owner-supplied, optional)
+                          <input
+                            value={trackingDrafts[order._id] ?? order.trackingNumber ?? ''}
+                            onChange={(event) => setTrackingDrafts((previous) => ({ ...previous, [order._id]: event.target.value }))}
+                            maxLength={100}
+                            className="mt-1 min-h-9 w-full rounded-lg border border-[#D8D0C5] px-3 text-xs"
+                          />
+                        </label>
+                      )}
+                      {order.orderStatus === 'shipped' && (
+                        <button
+                          type="button"
+                          onClick={() => void sendShippingEmail(order._id)}
+                          className="mt-3 min-h-9 rounded-lg border border-[#D8D0C5] px-3 text-xs font-semibold text-elan-ink"
+                        >
+                          Send shipping notification
+                        </button>
+                      )}
+                      {!!order.customerRequests?.length && (
+                        <div className="mt-4 space-y-2 border-t border-[#EEE7DE] pt-3">
+                          <h3 className="text-xs font-semibold text-elan-ink">Customer requests</h3>
+                          {order.customerRequests.map((request) => (
+                            <div key={request._id} className="rounded-lg bg-elan-ivory p-3 text-xs">
+                              <p className="font-semibold capitalize text-elan-ink">{request.type} · {request.status}</p>
+                              <p className="mt-1 text-elan-muted">{request.reason}</p>
+                              {request.type === 'refund' && <p className="mt-1 text-amber-800">Approval records review only; it does not issue a payment-provider refund.</p>}
+                              {request.status === 'requested' && (
+                                <div className="mt-2 flex flex-wrap gap-2">
+                                  <button type="button" onClick={() => void reviewOrderRequest(order._id, request._id, 'approved')} className="min-h-8 rounded-md bg-elan-ink px-3 text-[11px] font-semibold text-elan-ivory">Approve request</button>
+                                  <button type="button" onClick={() => void reviewOrderRequest(order._id, request._id, 'rejected')} className="min-h-8 rounded-md border border-[#D8D0C5] px-3 text-[11px] font-semibold">Reject</button>
+                                </div>
+                              )}
+                              {request.status === 'approved' && request.type !== 'refund' && (
+                                <button type="button" onClick={() => void reviewOrderRequest(order._id, request._id, 'completed')} className="mt-2 min-h-8 rounded-md border border-[#D8D0C5] px-3 text-[11px] font-semibold">Mark manually fulfilled</button>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   ))}
                   {!orders.length && <p className="rounded-xl bg-elan-ivory p-4 text-sm leading-6 text-elan-muted">No stored orders. Order placement remains disabled until fulfillment rules are approved.</p>}

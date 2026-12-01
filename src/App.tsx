@@ -20,11 +20,31 @@ import { NotificationToast } from './components/overlays/NotificationToast';
 import { HomePage } from './pages/HomePage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
-import { WishlistPage } from './pages/WishlistPage';
-import { AboutPage } from './pages/AboutPage';
-import { ContactPage } from './pages/ContactPage';
-import { CheckoutPage } from './pages/CheckoutPage';
-import { AccountPage } from './pages/AccountPage';
+const WishlistPage = lazy(() =>
+    import('./pages/WishlistPage').then(({ WishlistPage: page }) => ({ default: page }))
+);
+const AboutPage = lazy(() =>
+    import('./pages/AboutPage').then(({ AboutPage: page }) => ({ default: page }))
+);
+const ContactPage = lazy(() =>
+    import('./pages/ContactPage').then(({ ContactPage: page }) => ({ default: page }))
+);
+const CheckoutPage = lazy(() =>
+    import('./pages/CheckoutPage').then(({ CheckoutPage: page }) => ({ default: page }))
+);
+const AccountPage = lazy(() =>
+    import('./pages/AccountPage').then(({ AccountPage: page }) => ({ default: page }))
+);
+const VerifyEmailPage = lazy(() =>
+    import('./pages/AuthActionPage').then(({ AuthActionPage }) => ({
+        default: function VerifyEmailPage() { return <AuthActionPage action="verify-email" />; },
+    }))
+);
+const ResetPasswordPage = lazy(() =>
+    import('./pages/AuthActionPage').then(({ AuthActionPage }) => ({
+        default: function ResetPasswordPage() { return <AuthActionPage action="reset-password" />; },
+    }))
+);
 
 const AdminPage = lazy(() =>
     import('./pages/AdminPage').then(({ AdminPage: page }) => ({ default: page }))
@@ -60,12 +80,20 @@ export function App() {
 
                             <Route
                                 path="/wishlist"
-                                element={<WishlistPage />}
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading wishlist…</p>}>
+                                        <WishlistPage />
+                                    </Suspense>
+                                }
                             />
 
                             <Route
                                 path="/checkout"
-                                element={<CheckoutPage />}
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading checkout preview…</p>}>
+                                        <CheckoutPage />
+                                    </Suspense>
+                                }
                             />
 
                             <Route
@@ -79,17 +107,47 @@ export function App() {
 
                             <Route
                                 path="/account"
-                                element={<AccountPage />}
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading account…</p>}>
+                                        <AccountPage />
+                                    </Suspense>
+                                }
+                            />
+
+                            <Route
+                                path="/verify-email"
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Verifying email…</p>}>
+                                        <VerifyEmailPage />
+                                    </Suspense>
+                                }
+                            />
+
+                            <Route
+                                path="/reset-password"
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading password reset…</p>}>
+                                        <ResetPasswordPage />
+                                    </Suspense>
+                                }
                             />
 
                             <Route
                                 path="/about"
-                                element={<AboutPage />}
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading…</p>}>
+                                        <AboutPage />
+                                    </Suspense>
+                                }
                             />
 
                             <Route
                                 path="/contact"
-                                element={<ContactPage />}
+                                element={
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading support information…</p>}>
+                                        <ContactPage />
+                                    </Suspense>
+                                }
                             />
 
                             <Route
