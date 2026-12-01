@@ -1,23 +1,19 @@
-import { mkdir, readdir, rename, writeFile } from 'node:fs/promises';
+import { build } from 'vite';
+import { copyFile, mkdir, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+
+process.env.VITE_BASE_PATH = '/';
+process.env.VITE_API_BASE_URL = '';
+await build();
 
 const outputDirectory = resolve('dist');
 const siteDirectory = resolve(outputDirectory, '2427-COMFORTS');
-const entries = await readdir(outputDirectory);
-
-if (entries.includes('2427-COMFORTS')) {
-  throw new Error('Cloudflare Pages output already contains a 2427-COMFORTS directory.');
-}
-
-await mkdir(siteDirectory);
-for (const entry of entries) {
-  await rename(resolve(outputDirectory, entry), resolve(siteDirectory, entry));
-}
+await mkdir(siteDirectory, { recursive: true });
+await copyFile(resolve(outputDirectory, 'index.html'), resolve(siteDirectory, 'index.html'));
 
 await writeFile(
   resolve(outputDirectory, '_redirects'),
   [
-    '/ /2427-COMFORTS/ 301',
     '/2427-COMFORTS /2427-COMFORTS/ 301',
     '',
   ].join('\n'),
@@ -28,7 +24,7 @@ await writeFile(
   resolve(outputDirectory, '_routes.json'),
   `${JSON.stringify({
     version: 1,
-    include: ['/2427-COMFORTS/api', '/2427-COMFORTS/api/*'],
+    include: ['/api', '/api/*', '/2427-COMFORTS/api', '/2427-COMFORTS/api/*'],
     exclude: [],
   }, null, 2)}\n`,
   'utf8'

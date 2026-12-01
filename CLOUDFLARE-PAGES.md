@@ -2,18 +2,19 @@
 
 ## What this setup does
 
-- Builds the existing React/Vite storefront with `npm run build`.
-- Places the built files under `/2427-COMFORTS/`, matching the existing Vite base path, generated asset URLs, and HashRouter entry URL.
-- Redirects the site root to `/2427-COMFORTS/`.
+- Serves the official storefront at `https://2427elan.com/` without a path prefix.
+- Builds the existing React/Vite storefront with `npm run build:cloudflare`.
+- Serves the storefront at the domain root (`/`) with root-relative Vite assets and the existing HashRouter.
+- Retains `/2427-COMFORTS/` as a compatibility entry URL using the same root-relative assets and supports its legacy API prefix.
 - Serves the storefront and its images as static Pages assets; loading the shell does not wait for Render or MongoDB.
-- Uses a narrowly routed Pages Function only for `/2427-COMFORTS/api/*`. The function forwards API requests to the existing Render preview API, preserving request method, query string, body, browser `Origin`, and session cookie. It uses a fixed upstream rather than accepting a client-supplied host and disables API caching.
+- Uses a narrowly routed Pages Function only for `/api/*` and the legacy `/2427-COMFORTS/api/*`. The function forwards API requests to the existing Render preview API, preserving request method, query string, body, browser `Origin`, and session cookie. It uses a fixed upstream rather than accepting a client-supplied host and disables API caching.
 - Leaves checkout and real purchases unchanged and disabled.
 
 The existing catalog provider already renders local catalog content and a loading state while the API is pending, then shows the local catalog with a clear status if the API fails. The home page shell, navigation, and static content can render independently of that API request.
 
 ## Cloudflare Pages project settings
 
-After approving a deployment, connect the existing repository and select the `preview/elan-render-client` branch. In the Pages setup, use:
+In the existing Cloudflare Pages project, use these build settings for `preview/elan-render-client`:
 
 | Setting | Value |
 |---|---|
@@ -23,7 +24,7 @@ After approving a deployment, connect the existing repository and select the `pr
 | Root directory | `/` (repository root) |
 | Build environment variables | None required; leave `VITE_API_BASE_URL` unset |
 
-`build:cloudflare` runs the normal production build and then stages the generated files under `dist/2427-COMFORTS/`, with Pages routing metadata at the output root. No Wrangler package, paid Worker, secret, or database setting is required. Do not copy backend credentials or JWT/payment secrets into Pages settings.
+`build:cloudflare` builds the storefront with `/` as the Vite base, publishes the app at `dist/index.html`, and also writes a compatibility entry page at `dist/2427-COMFORTS/index.html`. Assets stay at the output root and are addressed from either entry path. No Wrangler package, paid Worker, secret, or database setting is required. Do not copy backend credentials or JWT/payment secrets into Pages settings.
 
 ## Backend origin, CORS, and sessions
 
@@ -40,13 +41,13 @@ The static homepage and assets will not wait for the Render service to wake. Pro
 ## Safe activation and verification
 
 1. Owner authorizes connecting the repository and `preview/elan-render-client` to Cloudflare Pages Free.
-2. Set the build values above and create a Pages preview deployment only when authorized.
-3. Add the assigned Pages origin to the existing Render `CLIENT_ORIGINS` setting with owner approval; retain current origins and redeploy/restart the backend only after that change.
-4. Verify the Pages URL serves `/2427-COMFORTS/`, CSS, JavaScript, and product images without a Render request. Verify `/2427-COMFORTS/api/health`, catalog endpoints, and product details through the Pages origin.
+2. Set the build values above and deploy only when authorized.
+3. Ensure the exact custom-domain origin (`https://2427elan.com`) is present in the existing Render `CLIENT_ORIGINS` setting; retain current origins. Any Render setting change requires owner approval and a backend redeploy/restart.
+4. Verify the custom domain serves `/`, CSS, JavaScript, and product images without a Render request. Verify `/api/health`, catalog endpoints, and product details through the Pages origin. Confirm the prior `/2427-COMFORTS/` URL and `/2427-COMFORTS/api/*` proxy remain functional.
 5. Test login/session behavior only with an owner-approved test account. Do not create customers or change database data for this validation.
 6. Observe one Render cold start and confirm the API proxy and the UI's loading/error states behave acceptably. Keep Render's public preview URL as the fallback.
 
-No Pages project or deployment has been created by this preparation. The Cloudflare custom domain or `pages.dev` URL should not replace the existing client URL until the owner approves and accepts the verification results.
+This repository change does not modify Cloudflare Pages settings, DNS, Render configuration, or the live deployment. The existing Pages deployment remains unchanged until an authorized deployment publishes this build.
 
 ## References
 

@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { fileURLToPath, URL } from 'node:url';
 
-const base = '/2427-COMFORTS/';
+const base = process.env.VITE_BASE_PATH ?? '/2427-COMFORTS/';
 const basePath = base.replace(/\/$/, '');
 
 // https://vitejs.dev/config/

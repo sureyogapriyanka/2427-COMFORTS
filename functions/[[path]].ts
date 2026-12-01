@@ -1,4 +1,4 @@
-const API_PREFIX = '/2427-COMFORTS/api';
+const API_PREFIXES = ['/2427-COMFORTS/api', '/api'];
 const RENDER_API_ORIGIN = 'https://two427-elan-client-preview.onrender.com';
 const HOP_BY_HOP_HEADERS = [
   'connection',
@@ -18,14 +18,14 @@ interface PagesFunctionContext {
 
 export async function onRequest({ request, next }: PagesFunctionContext): Promise<Response> {
   const incomingUrl = new URL(request.url);
-  if (
-    incomingUrl.pathname !== API_PREFIX &&
-    !incomingUrl.pathname.startsWith(`${API_PREFIX}/`)
-  ) {
-    return next();
-  }
+  const apiPrefix = API_PREFIXES.find((prefix) =>
+    incomingUrl.pathname === prefix || incomingUrl.pathname.startsWith(`${prefix}/`)
+  );
+  if (!apiPrefix) return next();
 
-  const apiPath = incomingUrl.pathname.slice('/2427-COMFORTS'.length);
+  const apiPath = apiPrefix === '/api'
+    ? incomingUrl.pathname
+    : incomingUrl.pathname.slice('/2427-COMFORTS'.length);
   const upstreamUrl = new URL(`${apiPath}${incomingUrl.search}`, RENDER_API_ORIGIN);
   const headers = new Headers(request.headers);
   for (const header of HOP_BY_HOP_HEADERS) headers.delete(header);
