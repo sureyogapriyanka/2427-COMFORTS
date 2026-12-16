@@ -465,7 +465,7 @@ export function AdminPage() {
       <Container>
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elan-sage">2427 ÉLAN</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elan-sage">2427 COMFORTS</p>
             <h1 className="mt-2 font-display text-3xl text-elan-ink sm:text-4xl">Admin dashboard</h1>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-elan-muted">
               Protected store operations for owner-provisioned administrators. Demo catalog prices and inventory are not approved for sale.

@@ -35,7 +35,6 @@ type CheckoutDetails = {
 interface CheckoutConfig {
     enabled: boolean;
     currency: string;
-    razorpayKeyId?: string;
     message?: string;
 }
 
@@ -56,35 +55,6 @@ interface CheckoutOrder {
     }>;
 }
 
-interface RazorpayPaymentResponse {
-    razorpay_order_id: string;
-    razorpay_payment_id: string;
-    razorpay_signature: string;
-}
-
-interface RazorpayOptions {
-    key: string;
-    amount: number;
-    currency: string;
-    name: string;
-    description: string;
-    order_id: string;
-    handler: (response: RazorpayPaymentResponse) => void;
-    modal: { ondismiss: () => void };
-    theme: { color: string };
-}
-
-interface RazorpayCheckout {
-    open: () => void;
-    on: (event: 'payment.failed', callback: (response: { error?: { description?: string } }) => void) => void;
-}
-
-declare global {
-    interface Window {
-        Razorpay?: new (options: RazorpayOptions) => RazorpayCheckout;
-    }
-}
-
 const initialDetails: CheckoutDetails = {
     fullName: '',
     email: '',
@@ -94,26 +64,6 @@ const initialDetails: CheckoutDetails = {
     state: '',
     pincode: '',
 };
-
-function loadRazorpayCheckout(): Promise<boolean> {
-    if (window.Razorpay) return Promise.resolve(true);
-    const existing = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout]');
-    if (existing) {
-        return new Promise((resolve) => {
-            existing.addEventListener('load', () => resolve(Boolean(window.Razorpay)), { once: true });
-            existing.addEventListener('error', () => resolve(false), { once: true });
-        });
-    }
-    return new Promise((resolve) => {
-        const script = document.createElement('script');
-        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-        script.async = true;
-        script.dataset.razorpayCheckout = 'true';
-        script.onload = () => resolve(Boolean(window.Razorpay));
-        script.onerror = () => resolve(false);
-        document.head.appendChild(script);
-    });
-}
 
 function getItemKey(
     productId: string,
@@ -335,115 +285,11 @@ export function CheckoutPage() {
             return;
         }
 
-        if (configError) {
-            setError(`Checkout availability could not be verified: ${configError}`);
-            return;
-        }
-        if (!checkoutConfig) {
-            setError('Checking checkout availability. Please try again in a moment.');
-            return;
-        }
+        setSuccessMessage(
+            'Your details are valid for this demo. No order was placed and no payment was collected.'
+        );
+        return;
 
-        if (!checkoutConfig?.enabled) {
-            setSuccessMessage(
-                'Your details are valid for this demo. Checkout is disabled, so no order was placed and no payment was collected.'
-            );
-            return;
-        }
-        if (!user) {
-            setError('Sign in to continue with the owner-enabled test checkout.');
-            openOverlay('auth');
-            return;
-        }
-        if (!checkoutConfig.razorpayKeyId) {
-            setError('Test payment configuration is incomplete. No order was placed.');
-            return;
-        }
-
-        setIsSubmitting(true);
-        try {
-            const checkoutPayload = {
-                items: checkoutItems.map((item) => ({
-                    productId: item.product.id,
-                    selectedColor: item.selectedColor,
-                    selectedSize: item.selectedSize,
-                    quantity: item.quantity,
-                })),
-                shippingAddress: {
-                    fullName: details.fullName.trim(),
-                    phone: details.phone.trim(),
-                    addressLine1: details.address.trim(),
-                    city: details.city.trim(),
-                    state: details.state.trim(),
-                    postalCode: details.pincode.trim(),
-                    country: 'India',
-                },
-            };
-            const fingerprint = JSON.stringify(checkoutPayload);
-            const requestId = fingerprint === lastCheckoutFingerprint
-                ? checkoutRequestId
-                : crypto.randomUUID();
-            setCheckoutRequestId(requestId);
-            setLastCheckoutFingerprint(fingerprint);
-            const order = await apiRequest<CheckoutOrder>('/orders', {
-                method: 'POST',
-                headers: { 'Idempotency-Key': requestId },
-                body: JSON.stringify({
-                    ...checkoutPayload,
-                    checkoutRequestId: requestId,
-                }),
-            });
-            setServerQuote(order);
-            const orderId = order._id ?? order.id;
-            if (!orderId) throw new Error('The server did not return an order reference.');
-            const payment = await apiRequest<{
-                orderId: string;
-                amount: number;
-                currency: string;
-                keyId: string;
-            }>(`/orders/${encodeURIComponent(orderId)}/payment`, { method: 'POST' });
-            if (!window.Razorpay && !(await loadRazorpayCheckout())) {
-                throw new Error('The Razorpay test checkout could not be loaded.');
-            }
-            if (!window.Razorpay) throw new Error('The Razorpay test checkout is unavailable.');
-
-            const checkout = new window.Razorpay({
-                key: payment.keyId || checkoutConfig.razorpayKeyId,
-                amount: payment.amount,
-                currency: payment.currency,
-                name: '2427 ÉLAN',
-                description: `Order ${order.orderNumber}`,
-                order_id: payment.orderId,
-                theme: { color: '#343a35' },
-                modal: {
-                    ondismiss: () => setError('Payment was cancelled. The reservation will expire automatically if payment is not completed.'),
-                },
-                handler: async (response) => {
-                    try {
-                        await apiRequest(`/orders/${encodeURIComponent(orderId)}/payment/verify`, {
-                            method: 'POST',
-                            body: JSON.stringify(response),
-                        });
-                        setSuccessMessage(`Test payment verified for order ${order.orderNumber}.`);
-                        setPaymentComplete(true);
-                    } catch (verificationError) {
-                        setError(verificationError instanceof Error
-                            ? `Payment verification failed: ${verificationError.message}`
-                            : 'Payment verification failed. Contact the store owner before retrying.');
-                    }
-                },
-            });
-            checkout.on('payment.failed', (response) => {
-                setError(response.error?.description || 'Test payment failed. No successful payment was recorded.');
-            });
-            checkout.open();
-        } catch (checkoutError) {
-            setError(checkoutError instanceof Error
-                ? checkoutError.message
-                : 'Checkout could not be completed.');
-        } finally {
-            setIsSubmitting(false);
-        }
     };
 
     // Empty Cart or No Selected Products
@@ -507,11 +353,11 @@ export function CheckoutPage() {
                 {/* Page Header */}
                 <div className="mb-9">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
-                        2427 ÉLAN
+                        2427 COMFORTS
                     </p>
 
                     <h1 className="mt-2 font-display text-3xl font-medium text-elan-ink sm:text-4xl">
-                        {checkoutConfig?.enabled ? 'Secure Checkout' : 'Checkout Preview'}
+                        Checkout Preview
                     </h1>
 
                     <p className="mt-3 text-sm text-elan-muted">
@@ -519,11 +365,7 @@ export function CheckoutPage() {
                         review your selected products.
                     </p>
                     <p className="mt-3 rounded-xl border border-[#E8E1D7] bg-white p-4 text-xs leading-5 text-[#6B5425]">
-                        {checkoutConfig?.enabled
-                            ? 'Test-mode checkout is owner-enabled. Prices, inventory and policy settings must be approved before commercial use. Payments are limited to Razorpay test mode.'
-                            : configError
-                                ? 'Checkout status could not be verified. No order or payment can be submitted.'
-                                : 'Client demo only. Prices and inventory are sample data; shipping, taxes, delivery and returns are not confirmed. No order is placed and no payment is collected.'}
+                        Client demo only. Prices and inventory are sample data; shipping, taxes, delivery and returns are not confirmed. No order is placed and no payment is collected.
                     </p>
                 </div>
 
@@ -753,19 +595,17 @@ export function CheckoutPage() {
                                     </h2>
 
                                     <p className="mt-1 text-xs text-elan-muted">
-                                        {checkoutConfig?.enabled ? 'Razorpay test mode only' : 'Unavailable in this demo'}
+                                        Unavailable in this demo
                                     </p>
                                 </div>
                             </div>
 
                             <div className="rounded-xl border border-[#E8E1D7] bg-elan-ivory p-4">
                                 <p className="text-sm font-semibold text-elan-ink">
-                                    {checkoutConfig?.enabled ? 'Razorpay TEST MODE' : 'Checkout is disabled'}
+                                    Demo checkout
                                 </p>
                                 <p className="mt-1 text-xs leading-5 text-elan-muted">
-                                    {checkoutConfig?.enabled
-                                        ? 'Only the backend-calculated INR amount is sent to the test gateway. Live payments and Cash on Delivery are not available.'
-                                        : configError || checkoutConfig?.message || 'Commercial checkout and all payments remain disabled for this preview.'}
+                                    Commercial checkout and all payments remain disabled for this preview.
                                 </p>
                             </div>
 
@@ -776,7 +616,7 @@ export function CheckoutPage() {
                                 />
 
                                 <p className="text-xs leading-5 text-elan-muted">
-                                    Checkout is disabled unless the server explicitly enables the fully configured test-mode flow. Live payments are not supported.
+                                    No order or payment is submitted. Live payments are not supported.
                                 </p>
                             </div>
                         </section>
@@ -796,10 +636,10 @@ export function CheckoutPage() {
 
                             <button
                                 type="submit"
-                                disabled={isSubmitting || paymentComplete || !checkoutConfig || Boolean(configError)}
+                                disabled={isSubmitting || paymentComplete}
                                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-elan-ink px-5 py-3.5 text-sm font-semibold text-elan-ivory transition-colors hover:bg-elan-ink-hover disabled:cursor-not-allowed disabled:opacity-60"
                             >
-                                {isSubmitting ? 'Preparing secure checkout…' : checkoutConfig?.enabled ? 'Continue to Test Payment' : 'Review Demo Details'}
+                                {isSubmitting ? 'Preparing preview…' : 'Review Demo Details'}
                                 <ArrowRight size={18} />
                             </button>
 
@@ -832,7 +672,7 @@ export function CheckoutPage() {
                             )}
 
                             <p className="mt-4 text-center text-xs text-elan-muted">
-                                {checkoutConfig?.enabled ? 'Razorpay test mode only — no live payment.' : 'Demo checkout only — no real order or payment.'}
+                                Demo checkout only — no real order or payment.
                             </p>
                         </section>
                     </form>
@@ -929,9 +769,7 @@ export function CheckoutPage() {
                             </div>
 
                             {!activeServerQuote && <p className="rounded-lg bg-[#F2F4EF] p-3 text-xs leading-5 text-elan-sage">
-                                {checkoutConfig?.enabled
-                                    ? 'The server will calculate payable prices, shipping and tax before sending the amount to Razorpay.'
-                                    : 'Shipping rates and payment processing are unavailable until store policies are approved.'}
+                                Shipping rates and payment processing are unavailable until store policies are approved.
                             </p>}
 
                             <div className="flex justify-between border-t border-[#EEE7DE] pt-4 text-base font-bold text-elan-ink">

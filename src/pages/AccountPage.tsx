@@ -192,7 +192,7 @@ export function AccountPage() {
                 <UserRound size={21} />
               </span>
               <div>
-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 ÉLAN</p>
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 COMFORTS</p>
                 <h1 className="font-display text-2xl text-elan-ink">Your account</h1>
               </div>
             </div>

@@ -45,7 +45,7 @@ export function Logo({
       to="/"
       onClick={onClick}
       className={`group inline-flex items-center ${sizeStyles.gap} transition-opacity hover:opacity-90 ${className}`}
-      aria-label="2427 ÉLAN Home"
+      aria-label="2427 COMFORTS Home"
     >
       {/* Existing 24 | 27 brand emblem */}
       <div
@@ -65,7 +65,7 @@ export function Logo({
           className={`whitespace-nowrap font-sans font-bold leading-none ${sizeStyles.mark} ${inverted ? 'text-elan-ivory' : 'text-elan-ink'
             }`}
         >
-          ÉLAN
+          COMFORTS
         </span>
       )}
     </Link>

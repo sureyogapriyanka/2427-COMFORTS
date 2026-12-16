@@ -38,7 +38,7 @@ export function WomenCategories() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-elan-sage">
-              2427 ÉLAN
+              2427 COMFORTS
             </span>
 
             <h2 className="mt-1 font-display text-2xl font-semibold text-elan-ink sm:text-3xl">
@@ -64,7 +64,7 @@ export function WomenCategories() {
             const isBestseller = category.slug === 'women-bestsellers';
 
             const categoryLink = isBestseller
-              ? '/category/bestsellers'
+              ? '/category/bestsellers?gender=women'
               : `/category/${category.slug}`;
 
             const hoverImage = hoverImages[category.slug];

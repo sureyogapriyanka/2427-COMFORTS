@@ -235,7 +235,7 @@ export function MobileNav() {
               onClick={closeOverlay}
               className="block rounded-lg px-3 py-3 text-xs font-medium text-elan-muted hover:bg-white hover:text-elan-ink"
             >
-              About 2427 ÉLAN
+              About 2427 COMFORTS
             </Link>
 
             <Link

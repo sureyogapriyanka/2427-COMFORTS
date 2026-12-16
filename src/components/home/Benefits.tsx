@@ -46,7 +46,7 @@ export function Benefits() {
       <Container>
         <SectionHeading
           align="center"
-          eyebrow="The 2427 ÉLAN experience"
+          eyebrow="The 2427 COMFORTS experience"
           title="A clearer way to explore"
           description="Browse the catalog, compare listed product options and keep a local wishlist as you shop."
         />

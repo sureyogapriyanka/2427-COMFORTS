@@ -10,7 +10,7 @@ export function AnnouncementBar() {
     <div className="relative z-50 bg-elan-ink text-elan-ivory px-4 py-2 text-[11px] sm:text-xs tracking-wide">
       <div className="mx-auto flex max-w-7xl items-center justify-between">
         <div className="flex-1 text-center font-medium">
-          2427 ÉLAN <span className="mx-2 text-elan-ivory/40">·</span>
+          2427 COMFORTS <span className="mx-2 text-elan-ivory/40">·</span>
           Everyday Comfort. Elevated.
         </div>
 

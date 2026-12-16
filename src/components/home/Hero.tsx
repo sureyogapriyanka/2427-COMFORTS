@@ -17,8 +17,8 @@ export function Hero() {
             </p>
 
             <h1 className="mt-7 max-w-xl font-sans text-3xl font-medium leading-[1.12] tracking-tight text-elan-ink sm:text-4xl lg:mt-8 lg:text-[clamp(2.5rem,3vw,3.5rem)]">
-              Premium Essentials
-              <span className="block">for Every You</span>
+              Everyday Comfort.
+              <span className="block">Elevated.</span>
             </h1>
 
             <p className="mt-4 max-w-md text-sm leading-6 text-elan-muted sm:text-base sm:leading-7">

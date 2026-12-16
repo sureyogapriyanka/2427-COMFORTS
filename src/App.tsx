@@ -18,6 +18,7 @@ import { AuthModal } from './components/overlays/AuthModal';
 import { NotificationToast } from './components/overlays/NotificationToast';
 
 import { HomePage } from './pages/HomePage';
+import { DepartmentPage } from './pages/DepartmentPage';
 import { CategoryPage } from './pages/CategoryPage';
 import { ProductDetailPage } from './pages/ProductDetailPage';
 const WishlistPage = lazy(() =>
@@ -66,6 +67,21 @@ export function App() {
                             <Route
                                 path="/"
                                 element={<HomePage />}
+                            />
+
+                            <Route
+                                path="/department/:gender"
+                                element={<DepartmentPage />}
+                            />
+
+                            <Route
+                                path="/men"
+                                element={<Navigate to="/department/men" replace />}
+                            />
+
+                            <Route
+                                path="/women"
+                                element={<Navigate to="/department/women" replace />}
                             />
 
                             <Route

@@ -21,8 +21,7 @@ import { useCatalog } from '../context/CatalogContext';
 type SortOption =
   | 'featured'
   | 'price-low'
-  | 'price-high'
-  | 'rating';
+  | 'price-high';
 
 const pricePresets = [
   { label: 'Under ₹500', min: '', max: '500' },
@@ -216,10 +215,6 @@ export function CategoryPage() {
       results.sort((a, b) => a.price - b.price);
     } else if (selectedSort === 'price-high') {
       results.sort((a, b) => b.price - a.price);
-    } else if (selectedSort === 'rating') {
-      results.sort(
-        (a, b) => (b.rating || 0) - (a.rating || 0)
-      );
     }
 
     return results;
@@ -369,7 +364,7 @@ export function CategoryPage() {
               </span>
 
               <span className="text-xs text-elan-muted">
-                Everyday comfort by 2427 ÉLAN
+                Everyday comfort by 2427 COMFORTS
               </span>
             </div>
           </div>
@@ -472,7 +467,6 @@ export function CategoryPage() {
                 <option value="price-high">
                   Price: High to Low
                 </option>
-                <option value="rating">Rating (demo data)</option>
               </select>
             </div>
           </div>

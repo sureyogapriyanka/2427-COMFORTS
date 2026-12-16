@@ -187,7 +187,7 @@ export function CartDrawer() {
           <div className="flex items-center justify-between">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">
-                2427 ÉLAN
+                2427 COMFORTS
               </p>
 
               <h2 className="mt-1 font-display text-2xl text-elan-ink">
