@@ -155,7 +155,7 @@ export function SearchModal() {
           <div className="mb-4 flex items-center justify-between gap-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">
-                2427 COMFORTS
+                2427 ÉLAN
               </p>
 
               <h2 className="mt-1 font-display text-xl font-medium text-elan-ink sm:text-2xl">
@@ -418,7 +418,7 @@ export function SearchModal() {
         {/* Footer */}
         <div className="flex items-center justify-between gap-3 border-t border-[#E8E1D7] bg-white px-4 py-4 sm:px-7">
           <span className="text-[11px] text-elan-muted">
-            2427 COMFORTS Collection
+            2427 ÉLAN Collection
           </span>
 
           <button

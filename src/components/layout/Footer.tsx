@@ -39,22 +39,6 @@ type BrandValueCard =
 
 const customerLinks = [
   {
-    label: 'Shop Men',
-    to: '/department/men',
-  },
-  {
-    label: 'Shop Women',
-    to: '/department/women',
-  },
-  {
-    label: 'New Arrivals',
-    to: '/category/new-arrivals',
-  },
-  {
-    label: 'Bestsellers',
-    to: '/category/bestsellers',
-  },
-  {
     label: 'Contact Us',
     to: '/contact',
   },
@@ -106,7 +90,7 @@ const brandValueImages: BrandValueCard[] = [
     title: 'Your Trust Matters',
     description: 'A better shopping experience, with you at the heart of everything.',
     image: 'elan-brand-trust.webp',
-    alt: 'A 2427 COMFORTS branded package held in two hands',
+    alt: 'A 2427 ÉLAN branded package held in two hands',
   },
 ];
 
@@ -148,7 +132,7 @@ export function Footer() {
     <footer className="border-t border-[#303236] bg-[#18191B] text-elan-ivory">
       {/* Brand Values */}
       <section
-        aria-label="2427 COMFORTS brand values"
+        aria-label="2427 ÉLAN brand values"
         className="border-b border-[#E8E1D7] bg-elan-ivory text-elan-ink"
       >
         <Container className="py-4 sm:py-5 lg:py-5">
@@ -157,7 +141,7 @@ export function Footer() {
               24 <span className="text-elan-sage">|</span> 27
             </p>
             <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-elan-muted sm:text-xs">
-              2427 COMFORTS
+              Comfort. Quality. Confidence.
             </p>
           </div>
 
@@ -279,7 +263,7 @@ export function Footer() {
             <Logo inverted size="sm" />
 
             <p className="mt-4 max-w-sm text-sm leading-6 text-elan-inverse-muted">
-              2427 COMFORTS brings together thoughtfully
+              2427 ÉLAN brings together thoughtfully
               designed everyday innerwear and essentials,
               with a focus on comfort, simplicity, and
               effortless style.
@@ -349,7 +333,7 @@ export function Footer() {
             </p>
 
             <h3 className="mt-2 font-display text-xl font-medium text-elan-ivory sm:text-2xl">
-              Discover what's new at 2427 COMFORTS
+              Discover what's new at 2427 ÉLAN
             </h3>
 
             <p className="mt-2 max-w-xl text-xs leading-5 text-elan-inverse-muted">
@@ -397,7 +381,7 @@ export function Footer() {
         {/* Bottom */}
         <div className="mt-10 flex flex-col gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-elan-inverse-muted">
-            © {year} 2427 COMFORTS. All rights reserved.
+            © {year} 2427 ÉLAN. All rights reserved.
           </p>
 
           <div className="flex flex-wrap items-center gap-4">

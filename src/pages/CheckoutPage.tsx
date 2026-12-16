@@ -1,5 +1,5 @@
 
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
     ArrowLeft,
@@ -17,8 +17,6 @@ import { Container } from '../components/ui/Container';
 import { useStore } from '../context/StoreContext';
 import { formatINR } from '../data/catalog';
 import { ProductImage } from '../components/product/ProductImage';
-import { apiRequest } from '../lib/api';
-import { useAuth } from '../context/AuthContext';
 
 const CHECKOUT_SELECTION_KEY = '2427-checkout-selection';
 
@@ -31,29 +29,6 @@ type CheckoutDetails = {
     state: string;
     pincode: string;
 };
-
-interface CheckoutConfig {
-    enabled: boolean;
-    currency: string;
-    message?: string;
-}
-
-interface CheckoutOrder {
-    _id?: string;
-    id?: string;
-    orderNumber: string;
-    subtotal: number;
-    shipping: number;
-    tax: number;
-    total: number;
-    items: Array<{
-        name: string;
-        price: number;
-        quantity: number;
-        selectedColor: string;
-        selectedSize: string;
-    }>;
-}
 
 const initialDetails: CheckoutDetails = {
     fullName: '',
@@ -101,7 +76,6 @@ function loadCheckoutSelection(): string[] | null {
 
 export function CheckoutPage() {
     const navigate = useNavigate();
-    const { user } = useAuth();
 
     const {
         cart,
@@ -118,31 +92,6 @@ export function CheckoutPage() {
     const [error, setError] = useState('');
     const [successMessage, setSuccessMessage] =
         useState('');
-    const [checkoutConfig, setCheckoutConfig] = useState<CheckoutConfig | null>(null);
-    const [configError, setConfigError] = useState('');
-    const [isSubmitting, setIsSubmitting] = useState(false);
-    const [paymentComplete, setPaymentComplete] = useState(false);
-    const [checkoutRequestId, setCheckoutRequestId] = useState(() => crypto.randomUUID());
-    const [lastCheckoutFingerprint, setLastCheckoutFingerprint] = useState('');
-    const [serverQuote, setServerQuote] = useState<CheckoutOrder | null>(null);
-
-    useEffect(() => {
-        let active = true;
-        apiRequest<CheckoutConfig>('/orders/config')
-            .then((config) => {
-                if (active) setCheckoutConfig(config);
-            })
-            .catch((requestError: unknown) => {
-                if (active) {
-                    setConfigError(requestError instanceof Error
-                        ? requestError.message
-                        : 'Checkout status could not be verified.');
-                }
-            });
-        return () => {
-            active = false;
-        };
-    }, []);
 
     // Products selected from Cart Drawer
     const checkoutItems = useMemo(() => {
@@ -160,25 +109,6 @@ export function CheckoutPage() {
             )
         );
     }, [cart, selectedKeys]);
-    const checkoutFingerprint = JSON.stringify({
-        items: checkoutItems.map((item) => ({
-            productId: item.product.id,
-            selectedColor: item.selectedColor,
-            selectedSize: item.selectedSize,
-            quantity: item.quantity,
-        })),
-        shippingAddress: {
-            fullName: details.fullName.trim(),
-            phone: details.phone.trim(),
-            addressLine1: details.address.trim(),
-            city: details.city.trim(),
-            state: details.state.trim(),
-            postalCode: details.pincode.trim(),
-            country: 'India',
-        },
-    });
-    const activeServerQuote = checkoutFingerprint === lastCheckoutFingerprint ? serverQuote : null;
-
     // Calculations
     const subtotal = useMemo(
         () =>
@@ -207,11 +137,9 @@ export function CheckoutPage() {
 
         setError('');
         setSuccessMessage('');
-        setPaymentComplete(false);
-        setServerQuote(null);
     };
 
-    const handleSubmit = async (
+    const handleSubmit = (
         event: FormEvent<HTMLFormElement>
     ) => {
         event.preventDefault();
@@ -219,10 +147,6 @@ export function CheckoutPage() {
         setError('');
         setSuccessMessage('');
 
-        if (paymentComplete) {
-            setError('This payment has already been verified. Check your account order history.');
-            return;
-        }
         if (checkoutItems.length === 0) {
             setError(
                 'No products are selected for checkout.'
@@ -288,8 +212,6 @@ export function CheckoutPage() {
         setSuccessMessage(
             'Your details are valid for this demo. No order was placed and no payment was collected.'
         );
-        return;
-
     };
 
     // Empty Cart or No Selected Products
@@ -353,7 +275,7 @@ export function CheckoutPage() {
                 {/* Page Header */}
                 <div className="mb-9">
                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
-                        2427 COMFORTS
+                        2427 ÉLAN
                     </p>
 
                     <h1 className="mt-2 font-display text-3xl font-medium text-elan-ink sm:text-4xl">
@@ -636,10 +558,9 @@ export function CheckoutPage() {
 
                             <button
                                 type="submit"
-                                disabled={isSubmitting || paymentComplete}
-                                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-elan-ink px-5 py-3.5 text-sm font-semibold text-elan-ivory transition-colors hover:bg-elan-ink-hover disabled:cursor-not-allowed disabled:opacity-60"
+                                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-elan-ink px-5 py-3.5 text-sm font-semibold text-elan-ivory transition-colors hover:bg-elan-ink-hover"
                             >
-                                {isSubmitting ? 'Preparing preview…' : 'Review Demo Details'}
+                                Review Demo Details
                                 <ArrowRight size={18} />
                             </button>
 
@@ -697,11 +618,6 @@ export function CheckoutPage() {
                                     item.selectedColor,
                                     item.selectedSize
                                 );
-                                const serverItem = activeServerQuote?.items.find((entry) =>
-                                    entry.name === item.product.name &&
-                                    entry.selectedColor === item.selectedColor &&
-                                    entry.selectedSize === item.selectedSize
-                                );
 
                                 return (
                                     <div
@@ -724,7 +640,7 @@ export function CheckoutPage() {
                                                 to={`/product/${item.product.slug}`}
                                                 className="line-clamp-2 text-sm font-semibold text-elan-ink hover:text-elan-sage"
                                             >
-                                                {serverItem?.name ?? item.product.name}
+                                                {item.product.name}
                                             </Link>
 
                                             <p className="mt-1 text-xs text-elan-muted">
@@ -740,9 +656,9 @@ export function CheckoutPage() {
                                             </p>
 
                                             <p className="mt-2 text-sm font-bold text-elan-ink">
-                                                {formatINR((serverItem?.price ?? item.product.price) * item.quantity)}
+                                                {formatINR(item.product.price * item.quantity)}
                                             </p>
-                                            {!serverItem && item.product.isDemoPrice && (
+                                            {item.product.isDemoPrice && (
                                                 <p className="mt-1 text-[11px] text-elan-muted">Sample price — not approved for sale</p>
                                             )}
                                         </div>
@@ -755,27 +671,27 @@ export function CheckoutPage() {
                         <div className="mt-5 space-y-3 text-sm">
                             <div className="flex justify-between text-elan-muted">
                                 <span>Subtotal</span>
-                                <span>{formatINR(activeServerQuote?.subtotal ?? subtotal)}</span>
+                                <span>{formatINR(subtotal)}</span>
                             </div>
 
                             <div className="flex justify-between text-elan-muted">
                                 <span>Shipping</span>
-                                <span>{activeServerQuote ? formatINR(activeServerQuote.shipping) : 'Not calculated'}</span>
+                                <span>Not calculated</span>
                             </div>
 
                             <div className="flex justify-between text-elan-muted">
                                 <span>Tax</span>
-                                <span>{activeServerQuote ? formatINR(activeServerQuote.tax) : 'Not calculated'}</span>
+                                <span>Not calculated</span>
                             </div>
 
-                            {!activeServerQuote && <p className="rounded-lg bg-[#F2F4EF] p-3 text-xs leading-5 text-elan-sage">
+                            <p className="rounded-lg bg-[#F2F4EF] p-3 text-xs leading-5 text-elan-sage">
                                 Shipping rates and payment processing are unavailable until store policies are approved.
-                            </p>}
+                            </p>
 
                             <div className="flex justify-between border-t border-[#EEE7DE] pt-4 text-base font-bold text-elan-ink">
-                                <span>{activeServerQuote ? 'Server-calculated total' : 'Merchandise subtotal'}</span>
+                                <span>Merchandise subtotal</span>
 
-                                <span>{formatINR(activeServerQuote?.total ?? subtotal)}</span>
+                                <span>{formatINR(subtotal)}</span>
                             </div>
                         </div>
 

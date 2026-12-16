@@ -176,7 +176,7 @@ export function AuthModal() {
           </div>
 
           <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-elan-sage">
-            2427 COMFORTS
+            2427 ÉLAN
           </p>
 
           <h2
@@ -194,7 +194,7 @@ export function AuthModal() {
             {mode === 'signin'
               ? 'Sign in to continue your comfort journey.'
               : mode === 'signup'
-                ? 'Join 2427 COMFORTS and explore your favorite styles.'
+                ? 'Join 2427 ÉLAN and explore your favorite styles.'
                 : 'Enter your email to request a password reset.'}
           </p>
         </div>
@@ -536,7 +536,7 @@ export function AuthModal() {
           </div>
 
           <p className="mt-6 text-center text-[10px] leading-5 text-elan-muted">
-            2427 COMFORTS · Everyday Comfort,
+            2427 ÉLAN · Everyday Comfort,
             Thoughtfully Designed
           </p>
         </div>

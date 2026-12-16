@@ -6,7 +6,7 @@ const MARQUEE_ITEMS = [
   'FEEL GOOD. WEAR BETTER.',
   'COMFORT THAT MOVES WITH YOU.',
   'MADE FOR YOUR EVERYDAY.',
-  'YOUR COMFORT. YOUR 2427.',
+  'YOUR COMFORT. YOUR ÉLAN.',
 ];
 
 export function FabricMarquee() {

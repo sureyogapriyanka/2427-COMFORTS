@@ -14,7 +14,7 @@ export function AboutPage() {
       <Container>
         <header className="mx-auto max-w-3xl text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
-            2427 COMFORTS
+            2427 ÉLAN
           </p>
           <h1 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight text-elan-ink sm:text-6xl">
             Everyday Comfort.
@@ -23,7 +23,7 @@ export function AboutPage() {
             </span>
           </h1>
           <p className="mt-6 text-sm leading-7 text-elan-muted sm:text-base">
-            Explore the current 2427 COMFORTS catalog of everyday essentials for
+            Explore the current 2427 ÉLAN catalog of everyday essentials for
             Men and Women. This page describes the storefront preview, not
             verified company history or product-performance claims.
           </p>

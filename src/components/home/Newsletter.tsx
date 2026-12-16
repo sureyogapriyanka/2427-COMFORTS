@@ -48,7 +48,7 @@ export function Newsletter() {
             <h2 className="font-display text-3xl font-medium leading-[1.1] tracking-tight text-elan-ivory sm:text-5xl">
               Stay in the Loop.
               <br />
-              <span className="italic text-elan-gold">Updates from 2427 COMFORTS.</span>
+              <span className="italic text-elan-gold">Updates from 2427 ÉLAN.</span>
             </h2>
 
             <p className="mt-4 text-sm font-light leading-relaxed text-elan-ivory/80 sm:text-base">

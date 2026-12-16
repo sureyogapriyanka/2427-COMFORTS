@@ -86,7 +86,7 @@ export function AuthActionPage({ action }: { action: Action }) {
     <div className="min-h-[60vh] bg-elan-ivory py-12">
       <Container>
         <section className="mx-auto max-w-lg rounded-3xl border border-[#E8E1D7] bg-white p-6 sm:p-9">
-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 COMFORTS · Account security</p>
+          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 ÉLAN · Account security</p>
           <h1 className="mt-2 font-display text-2xl text-elan-ink">
             {action === 'verify-email' ? 'Verify your email' : 'Choose a new password'}
           </h1>

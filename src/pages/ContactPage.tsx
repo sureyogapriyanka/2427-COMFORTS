@@ -218,7 +218,7 @@ export function ContactPage() {
         {/* Header */}
         <div className="mx-auto mb-10 max-w-2xl text-center">
           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
-            2427 COMFORTS
+            2427 ÉLAN
           </p>
 
           <h1 className="mt-3 font-display text-3xl font-medium text-elan-ink sm:text-5xl">
@@ -488,7 +488,7 @@ export function ContactPage() {
                 <p className="text-xs leading-6 text-elan-sage">
                   These measurements are illustrative
                   sizing references, not verified
-                  2427 COMFORTS product specifications.
+                  2427 ÉLAN product specifications.
                   Always check the actual product
                   measurements before purchasing.
                 </p>

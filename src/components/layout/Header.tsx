@@ -84,7 +84,7 @@ const menItems: DropdownItem[] = [
         category.image,
     })),
   {
-    slug: 'bestsellers',
+    slug: 'men-bestsellers',
     title: 'Bestsellers',
     tagline: 'Popular Picks',
     image: menImages['men-bestsellers'],
@@ -106,7 +106,7 @@ const womenItems: DropdownItem[] = [
         category.image,
     })),
   {
-    slug: 'bestsellers',
+    slug: 'women-bestsellers',
     title: 'Bestsellers',
     tagline: 'Popular Picks',
     image: womenImages['women-bestsellers'],
@@ -221,7 +221,7 @@ export function Header() {
               </span>
 
               <Link
-                to={gender === 'men' ? '/department/men' : '/department/women'}
+                to={`/category/${items[0].slug}`}
                 onClick={closeDropdown}
                 className="text-[11px] font-semibold text-elan-sage hover:text-elan-ink"
               >
@@ -237,9 +237,7 @@ export function Header() {
               {items.map((item) => (
                 <li key={item.slug}>
                   <Link
-                    to={item.slug === 'bestsellers'
-                      ? `/category/bestsellers?gender=${gender}`
-                      : `/category/${item.slug}`}
+                    to={`/category/${item.slug}`}
                     onClick={closeDropdown}
                     onMouseEnter={() =>
                       setHoveredItem(item.slug)
@@ -310,9 +308,7 @@ export function Header() {
               </p>
 
               <Link
-                to={selected.slug === 'bestsellers'
-                  ? `/category/bestsellers?gender=${gender}`
-                  : `/category/${selected.slug}`}
+                to={`/category/${selected.slug}`}
                 onClick={closeDropdown}
                 className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-elan-sage hover:text-elan-ink"
               >
@@ -374,18 +370,19 @@ export function Header() {
             onMouseLeave={closeDropdown}
           >
             <Link
-              to="/department/men"
+              to="/category/men-underwear"
               onFocus={() =>
                 openDropdown('men')
               }
               aria-expanded={
                 activeDropdown === 'men'
               }
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                location.pathname.startsWith('/department/men') || location.pathname.startsWith('/category/men')
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${location.pathname.startsWith(
+                '/category/men'
+              )
                   ? 'text-elan-sage'
                   : 'text-elan-ink hover:text-elan-sage'
-              }`}
+                }`}
             >
               Men
               <ChevronDown
@@ -410,18 +407,19 @@ export function Header() {
             onMouseLeave={closeDropdown}
           >
             <Link
-              to="/department/women"
+              to="/category/women-bras"
               onFocus={() =>
                 openDropdown('women')
               }
               aria-expanded={
                 activeDropdown === 'women'
               }
-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                location.pathname.startsWith('/department/women') || location.pathname.startsWith('/category/women')
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${location.pathname.startsWith(
+                '/category/women'
+              )
                   ? 'text-elan-sage'
                   : 'text-elan-ink hover:text-elan-sage'
-              }`}
+                }`}
             >
               Women
               <ChevronDown
@@ -459,6 +457,18 @@ export function Header() {
               }`}
           >
             Bestsellers
+          </Link>
+
+          {/* Sale */}
+          <Link
+            to="/category/sale"
+            className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${location.pathname ===
+                '/category/sale'
+                ? 'text-elan-sage'
+                : 'text-elan-ink hover:text-elan-sage'
+              }`}
+          >
+            Sale
           </Link>
         </nav>
 
