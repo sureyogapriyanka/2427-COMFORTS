@@ -307,7 +307,7 @@ export function AccountPage() {
                 {ordersLoading ? (
                   <p role="status" className="mt-4 text-sm text-elan-muted">Loading order history…</p>
                 ) : orders.length === 0 ? (
-                  <p className="mt-4 text-sm leading-6 text-elan-muted">No orders are associated with this account. Checkout remains a preview and does not create orders.</p>
+                  <p className="mt-4 text-sm leading-6 text-elan-muted">No orders are associated with this account.</p>
                 ) : (
                   <ul className="mt-4 divide-y divide-[#EEE7DE]">
                     {orders.map((order) => (

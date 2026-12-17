@@ -70,17 +70,17 @@ const FAQS = [
   {
     question: 'How can I check delivery availability?',
     answer:
-      'Delivery availability, charges and estimated timelines should be confirmed with the store before placing an order. The current website does not process real orders.',
+      'Delivery availability, charges and estimated timelines are not yet confirmed.',
   },
   {
     question: 'Can I return or exchange innerwear?',
     answer:
-      'Returns and exchanges depend on the store’s confirmed policy and hygiene requirements. No specific return guarantee has been established on this demo website.',
+      'Returns and exchanges depend on the store’s confirmed policy and hygiene requirements. No specific return terms have been established.',
   },
   {
     question: 'Can I pay online?',
     answer:
-      'The checkout currently demonstrates payment-method selection only. No real online payment or Cash on Delivery order is processed.',
+      'Online payments are currently unavailable.',
   },
 ];
 
@@ -137,6 +137,10 @@ export function ContactPage() {
     useState<PolicyId>('shipping-policy');
 
   useEffect(() => {
+    if (location.pathname === '/contact') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
     const hash = location.hash.replace(/^#/, '');
 
     if (isPolicyId(hash)) {
@@ -149,7 +153,7 @@ export function ContactPage() {
     } else if (hash === 'contact') {
       setActiveTab('contact');
     }
-  }, [location.hash]);
+  }, [location.hash, location.pathname]);
 
   const updateField = (
     field: keyof ContactDetails,
@@ -319,9 +323,7 @@ export function ContactPage() {
                 />
 
                 <p className="text-xs leading-6 text-elan-inverse-muted">
-                  This website is currently a
-                  demonstration. Please do not submit
-                  sensitive personal information.
+                  Please do not include sensitive personal information in your message.
                 </p>
               </div>
             </div>
@@ -333,8 +335,7 @@ export function ContactPage() {
               </h2>
 
               <p className="mt-2 text-xs leading-6 text-elan-muted">
-                Inquiries are stored for review when the
-                database is available. They are not emailed
+                Inquiries are stored for review. They are not emailed
                 or routed to a support team.
               </p>
 
@@ -643,12 +644,8 @@ export function ContactPage() {
           <div className="mx-auto max-w-4xl">
             <div className="mb-6 rounded-2xl border border-[#CBD8CA] bg-[#F2F4EF] p-5">
               <p className="text-xs leading-6 text-elan-sage">
-                The information below describes
-                the current demo website. Actual
-                shipping, returns, privacy and
-                purchase terms must be reviewed
-                and approved by the store owner
-                before launch.
+                Shipping, returns, privacy and purchase terms have not
+                been approved by the store.
               </p>
             </div>
 
@@ -756,7 +753,7 @@ export function ContactPage() {
                   </p>
 
                   <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    This demo does not accept or process return requests.
+                    Return requests are not currently accepted.
                   </p>
                 </>
               )}
@@ -770,7 +767,6 @@ export function ContactPage() {
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
                     Exchange eligibility, available replacement sizes, hygiene conditions, request windows and shipping responsibility have not been approved. The owner must provide these rules before publication.
                   </p>
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">No exchange shipment is arranged by this demo website.</p>
                 </>
               )}
 
@@ -783,7 +779,6 @@ export function ContactPage() {
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
                     Refund eligibility, payment methods, processing times, deductions and escalation contacts are not confirmed and require owner and legal approval.
                   </p>
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">The demo does not collect payments or issue refunds.</p>
                 </>
               )}
 
@@ -796,7 +791,6 @@ export function ContactPage() {
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
                     Cancellation cutoffs, order-status rules, payment reversals and customer contact steps have not been approved. The owner must define and approve these terms before orders are enabled.
                   </p>
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">No real purchase order can currently be cancelled through this demo.</p>
                 </>
               )}
 
@@ -816,9 +810,8 @@ export function ContactPage() {
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
                     Guest cart and wishlist data
                     is stored in this browser.
-                    When configured, signed-in
-                    account and shopping data can
-                    also be stored by the service.
+                    Signed-in account and shopping data may also be stored
+                    by the service.
                     Contact messages and
                     consented newsletter
                     subscriptions are stored for
@@ -851,20 +844,14 @@ export function ContactPage() {
                   </div>
 
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Product listings, prices,
-                    promotions and checkout
-                    interactions on this demo
-                    website are illustrative
-                    until confirmed for launch.
+                    Product listings, prices and promotions require
+                    confirmation before they are offered for sale.
                   </p>
 
                   <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    The website does not currently
-                    create binding purchase orders,
-                    collect payments or arrange
-                    deliveries. Final commercial
-                    terms must be approved before
-                    live sales begin.
+                    The website does not currently place orders, collect
+                    payments or arrange deliveries. Final commercial terms
+                    must be approved before sales begin.
                   </p>
                 </>
               )}
@@ -873,12 +860,11 @@ export function ContactPage() {
                 <>
                   <div className="flex items-center gap-3">
                     <MessageSquare size={24} className="text-elan-sage" />
-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support Draft</h2>
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support</h2>
                   </div>
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
                     Official support email, phone number, postal address, service hours and response commitments have not been provided. These details must be owner-approved before publication.
                   </p>
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">The inquiry form is a demo integration and does not guarantee a response.</p>
                 </>
               )}
 
@@ -909,10 +895,7 @@ export function ContactPage() {
           </h3>
 
           <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-elan-muted">
-            Browse the collections, compare
-            products and review sizing information.
-            Ordering and support integrations
-            will be added before the live launch.
+            Browse the collections, compare products and review sizing information.
           </p>
         </div>
       </Container>

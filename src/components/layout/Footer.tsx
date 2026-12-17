@@ -6,7 +6,6 @@ import {
   Mail,
   Grid2X2,
   Heart,
-  ShieldCheck,
   ShoppingBag,
 } from 'lucide-react';
 
@@ -40,14 +39,14 @@ type BrandValueCard =
 const customerLinks = [
   {
     label: 'Contact Us',
-    to: '/contact',
+    to: '/contact#contact',
   },
   {
-    label: 'Shipping Policy Preview',
+    label: 'Shipping Policy',
     to: '/contact#shipping-policy',
   },
   {
-    label: 'Returns Policy Preview',
+    label: 'Returns Policy',
     to: '/contact#returns',
   },
 ];
@@ -58,11 +57,11 @@ const companyLinks = [
     to: '/about',
   },
   {
-    label: 'Privacy Information Preview',
+    label: 'Privacy Policy',
     to: '/contact#privacy',
   },
   {
-    label: 'Terms Preview',
+    label: 'Terms and Conditions',
     to: '/contact#terms',
   },
 ];
@@ -118,7 +117,7 @@ export function Footer() {
         method: 'POST',
         body: JSON.stringify({ email: newsletterEmail, consent: newsletterConsent }),
       });
-      setNewsletterMessage(`${result.message} No marketing email has been configured.`);
+      setNewsletterMessage(`${result.message} No marketing emails are sent.`);
       setNewsletterEmail('');
     } catch (error) {
       setNewsletterError(true);
@@ -243,11 +242,11 @@ export function Footer() {
 
               <div>
                 <p className="text-xs font-semibold text-elan-ivory">
-                  Checkout Preview
+                  Checkout
                 </p>
 
                 <p className="mt-1 text-[11px] text-elan-inverse-muted">
-                  No real orders or payments
+                  Review your bag and totals
                 </p>
               </div>
             </div>
@@ -276,7 +275,7 @@ export function Footer() {
               />
 
               <Link
-                to="/contact"
+                to="/contact#contact"
                 className="transition-colors hover:text-elan-ivory"
               >
                 Get in touch with our team
@@ -337,7 +336,7 @@ export function Footer() {
             </h3>
 
             <p className="mt-2 max-w-xl text-xs leading-5 text-elan-inverse-muted">
-              Subscriptions are stored for review when the database is configured. No marketing email service is connected.
+              Subscriptions are stored for review. No marketing emails are sent.
             </p>
           </div>
 
@@ -389,18 +388,18 @@ export function Footer() {
               to="/contact#privacy"
               className="text-[11px] text-elan-inverse-muted hover:text-elan-ivory"
             >
-              Privacy Preview
+              Privacy Policy
             </Link>
 
             <Link
               to="/contact#terms"
               className="text-[11px] text-elan-inverse-muted hover:text-elan-ivory"
             >
-              Terms Preview
+              Terms and Conditions
             </Link>
 
             <Link
-              to="/contact"
+              to="/contact#contact"
               className="text-[11px] text-elan-inverse-muted hover:text-elan-ivory"
             >
               Support
@@ -408,19 +407,6 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Demo Note */}
-        <div className="mt-6 flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 p-4">
-          <ShieldCheck
-            size={16}
-            className="mt-0.5 shrink-0 text-elan-gold"
-          />
-
-          <p className="text-[11px] leading-5 text-elan-inverse-muted">
-            This website currently demonstrates the
-            shopping experience. Online payments and
-            order processing are not yet active.
-          </p>
-        </div>
       </Container>
     </footer>
   );

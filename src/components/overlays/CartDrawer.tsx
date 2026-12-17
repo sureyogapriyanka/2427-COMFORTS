@@ -8,7 +8,6 @@ import {
   Minus,
   Trash2,
   ArrowRight,
-  ShieldCheck,
   ShoppingBag,
   Heart,
 } from 'lucide-react';
@@ -438,13 +437,6 @@ export function CartDrawer() {
               <ArrowRight size={17} />
             </button>
 
-            <div className="mt-4 flex items-center justify-center gap-2 text-xs text-elan-muted">
-              <ShieldCheck
-                size={15}
-                className="text-elan-sage"
-              />
-              Demo checkout — no payment collected
-            </div>
           </footer>
         )}
       </aside>

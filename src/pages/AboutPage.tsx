@@ -24,8 +24,7 @@ export function AboutPage() {
           </h1>
           <p className="mt-6 text-sm leading-7 text-elan-muted sm:text-base">
             Explore the current 2427 ÉLAN catalog of everyday essentials for
-            Men and Women. This page describes the storefront preview, not
-            verified company history or product-performance claims.
+            Men and Women.
           </p>
         </header>
 
@@ -78,13 +77,11 @@ export function AboutPage() {
             />
             <div>
               <h2 className="font-display text-xl font-medium text-elan-ink">
-                Store preview
+                Store Information
               </h2>
               <p className="mt-2 text-sm leading-6 text-elan-sage">
-                Product, pricing, delivery and policy information shown here
-                must be confirmed by the store before launch. Customer account
-                features require owner-approved testing, contact messages are
-                not sent, and this website does not process orders or payments.
+                Product details, prices, delivery terms and policies must be
+                confirmed by the store before sales begin.
               </p>
             </div>
           </div>

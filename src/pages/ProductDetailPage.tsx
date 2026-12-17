@@ -398,7 +398,7 @@ export function ProductDetailPage() {
 
                 <p className="mt-2 text-xs text-elan-muted">
                   {product.isDemoPrice
-                    ? 'Sample price for demonstration. Final price and applicable taxes require approval.'
+                    ? 'Sample price. Final price and applicable taxes require approval.'
                     : 'Applicable tax treatment has not been confirmed.'}
                 </p>
                 <ProductAvailabilityNote product={product} />

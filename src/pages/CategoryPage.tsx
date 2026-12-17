@@ -382,9 +382,8 @@ export function CategoryPage() {
               />
 
               <span>
-                <strong>Client Catalogue Reference:</strong>{' '}
-                Sample product pricing and imagery are shown
-                for demonstration.
+                <strong>Product information:</strong>{' '}
+                Product images and prices require confirmation before sale.
               </span>
             </div>
           )}
@@ -472,7 +471,7 @@ export function CategoryPage() {
                 <option value="price-high">
                   Price: High to Low
                 </option>
-                <option value="rating">Rating (demo data)</option>
+                <option value="rating">Rating (unverified)</option>
               </select>
             </div>
           </div>

@@ -1,16 +1,11 @@
 
-import { useMemo, useState, type FormEvent } from 'react';
+import { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
     ArrowLeft,
-    ArrowRight,
-    CheckCircle2,
     CreditCard,
     MapPin,
-    ShieldCheck,
     ShoppingBag,
-    AlertCircle,
-    PackageCheck,
 } from 'lucide-react';
 
 import { Container } from '../components/ui/Container';
@@ -89,10 +84,6 @@ export function CheckoutPage() {
     const [details, setDetails] =
         useState<CheckoutDetails>(initialDetails);
 
-    const [error, setError] = useState('');
-    const [successMessage, setSuccessMessage] =
-        useState('');
-
     // Products selected from Cart Drawer
     const checkoutItems = useMemo(() => {
         if (selectedKeys === null) {
@@ -134,84 +125,6 @@ export function CheckoutPage() {
             ...previous,
             [field]: value,
         }));
-
-        setError('');
-        setSuccessMessage('');
-    };
-
-    const handleSubmit = (
-        event: FormEvent<HTMLFormElement>
-    ) => {
-        event.preventDefault();
-
-        setError('');
-        setSuccessMessage('');
-
-        if (checkoutItems.length === 0) {
-            setError(
-                'No products are selected for checkout.'
-            );
-            return;
-        }
-
-        if (details.fullName.trim().length < 2) {
-            setError('Please enter your full name.');
-            return;
-        }
-
-        if (
-            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
-                details.email.trim()
-            )
-        ) {
-            setError('Please enter a valid email address.');
-            return;
-        }
-
-        if (
-            !/^[6-9]\d{9}$/.test(
-                details.phone.trim()
-            )
-        ) {
-            setError(
-                'Please enter a valid 10-digit Indian mobile number.'
-            );
-            return;
-        }
-
-        if (
-            details.address.trim().length < 10
-        ) {
-            setError(
-                'Please enter a complete delivery address.'
-            );
-            return;
-        }
-
-        if (
-            !/^\d{6}$/.test(
-                details.pincode.trim()
-            )
-        ) {
-            setError(
-                'Please enter a valid 6-digit PIN code.'
-            );
-            return;
-        }
-
-        if (
-            !details.city.trim() ||
-            !details.state.trim()
-        ) {
-            setError(
-                'Please enter your city and state.'
-            );
-            return;
-        }
-
-        setSuccessMessage(
-            'Your details are valid for this demo. No order was placed and no payment was collected.'
-        );
     };
 
     // Empty Cart or No Selected Products
@@ -279,22 +192,19 @@ export function CheckoutPage() {
                     </p>
 
                     <h1 className="mt-2 font-display text-3xl font-medium text-elan-ink sm:text-4xl">
-                        Checkout Preview
+                        Checkout
                     </h1>
 
                     <p className="mt-3 text-sm text-elan-muted">
                         Complete your delivery details and
                         review your selected products.
                     </p>
-                    <p className="mt-3 rounded-xl border border-[#E8E1D7] bg-white p-4 text-xs leading-5 text-[#6B5425]">
-                        Client demo only. Prices and inventory are sample data; shipping, taxes, delivery and returns are not confirmed. No order is placed and no payment is collected.
-                    </p>
                 </div>
 
                 <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
                     {/* Left: Checkout Form */}
                     <form
-                        onSubmit={handleSubmit}
+                        onSubmit={(event) => event.preventDefault()}
                         className="space-y-6"
                     >
                         {/* Delivery Details */}
@@ -506,7 +416,7 @@ export function CheckoutPage() {
 
                         {/* Payment Method */}
                         <section className="rounded-2xl border border-[#E8E1D7] bg-white p-5 sm:p-7">
-                            <div className="mb-5 flex items-center gap-3">
+                            <div className="mb-4 flex items-center gap-3">
                                 <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#F2F4EF] text-elan-sage">
                                     <CreditCard size={21} />
                                 </div>
@@ -516,84 +426,11 @@ export function CheckoutPage() {
                                         Payment Method
                                     </h2>
 
-                                    <p className="mt-1 text-xs text-elan-muted">
-                                        Unavailable in this demo
-                                    </p>
                                 </div>
                             </div>
 
-                            <div className="rounded-xl border border-[#E8E1D7] bg-elan-ivory p-4">
-                                <p className="text-sm font-semibold text-elan-ink">
-                                    Demo checkout
-                                </p>
-                                <p className="mt-1 text-xs leading-5 text-elan-muted">
-                                    Commercial checkout and all payments remain disabled for this preview.
-                                </p>
-                            </div>
-
-                            <div className="mt-4 flex items-start gap-2 rounded-xl bg-elan-ivory p-3">
-                                <ShieldCheck
-                                    size={16}
-                                    className="mt-0.5 shrink-0 text-elan-sage"
-                                />
-
-                                <p className="text-xs leading-5 text-elan-muted">
-                                    No order or payment is submitted. Live payments are not supported.
-                                </p>
-                            </div>
-                        </section>
-
-                        {/* Place Order Demo */}
-                        <section className="rounded-2xl border border-[#E8E1D7] bg-white p-5 sm:p-7">
-                            <div className="mb-4 flex items-center gap-2">
-                                <PackageCheck
-                                    size={19}
-                                    className="text-elan-sage"
-                                />
-
-                                <h2 className="font-display text-lg font-medium text-elan-ink">
-                                    Review Your Checkout
-                                </h2>
-                            </div>
-
-                            <button
-                                type="submit"
-                                className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-elan-ink px-5 py-3.5 text-sm font-semibold text-elan-ivory transition-colors hover:bg-elan-ink-hover"
-                            >
-                                Review Demo Details
-                                <ArrowRight size={18} />
-                            </button>
-
-                            {error && (
-                                <div
-                                    role="alert"
-                                    className="mt-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-4 text-xs leading-6 text-red-700"
-                                >
-                                    <AlertCircle
-                                        size={18}
-                                        className="mt-0.5 shrink-0"
-                                    />
-
-                                    <span>{error}</span>
-                                </div>
-                            )}
-
-                            {successMessage && (
-                                <div
-                                    role="status"
-                                    className="mt-4 flex items-start gap-2 rounded-xl border border-[#CBD8CA] bg-[#F2F4EF] p-4 text-xs leading-6 text-elan-sage"
-                                >
-                                    <CheckCircle2
-                                        size={18}
-                                        className="mt-0.5 shrink-0"
-                                    />
-
-                                    <span>{successMessage}</span>
-                                </div>
-                            )}
-
-                            <p className="mt-4 text-center text-xs text-elan-muted">
-                                Demo checkout only — no real order or payment.
+                            <p className="text-sm text-elan-muted">
+                                Online payments are currently unavailable.
                             </p>
                         </section>
                     </form>
@@ -684,10 +521,6 @@ export function CheckoutPage() {
                                 <span>Not calculated</span>
                             </div>
 
-                            <p className="rounded-lg bg-[#F2F4EF] p-3 text-xs leading-5 text-elan-sage">
-                                Shipping rates and payment processing are unavailable until store policies are approved.
-                            </p>
-
                             <div className="flex justify-between border-t border-[#EEE7DE] pt-4 text-base font-bold text-elan-ink">
                                 <span>Merchandise subtotal</span>
 
@@ -702,15 +535,6 @@ export function CheckoutPage() {
                         >
                             Edit Shopping Bag
                         </button>
-
-                        <div className="mt-5 flex items-center justify-center gap-2 text-xs text-elan-muted">
-                            <ShieldCheck
-                                size={16}
-                                className="text-elan-sage"
-                            />
-
-                            Checkout preview only
-                        </div>
                     </aside>
                 </div>
             </Container>

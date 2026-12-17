@@ -32,8 +32,8 @@ const shoppingFeatures = [
     icon: Heart,
   },
   {
-    title: 'Checkout preview',
-    description: 'Review your bag and totals. This demo does not process orders or payments.',
+    title: 'Checkout',
+    description: 'Review your bag and totals.',
     to: '/checkout',
     label: 'View checkout',
     icon: ShoppingBag,

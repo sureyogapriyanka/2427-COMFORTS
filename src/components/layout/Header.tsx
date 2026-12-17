@@ -285,7 +285,7 @@ export function Header() {
                 <ProductImage
                   key={item.slug}
                   src={item.image}
-                  alt={`${item.title} preview`}
+                  alt={`${item.title} image`}
                   className={`pointer-events-none absolute inset-0 h-full w-full object-contain p-2 transition-opacity duration-300 ${selected.slug === item.slug
                       ? 'opacity-100'
                       : 'opacity-0'

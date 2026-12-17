@@ -90,7 +90,7 @@ export function App() {
                             <Route
                                 path="/checkout"
                                 element={
-                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading checkout preview…</p>}>
+                                    <Suspense fallback={<p role="status" className="mx-auto w-full max-w-7xl px-4 py-16 text-center text-sm text-elan-muted">Loading checkout…</p>}>
                                         <CheckoutPage />
                                     </Suspense>
                                 }
