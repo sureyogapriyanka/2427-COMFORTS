@@ -162,8 +162,10 @@ export function CartDrawer() {
       // Checkout page will use the cart if storage is unavailable.
     }
 
+    navigate('/checkout', {
+      state: { selectedItemKeys: keys },
+    });
     closeOverlay();
-    navigate('/checkout');
   };
 
   return (
@@ -425,6 +427,11 @@ export function CartDrawer() {
                 Shipping, taxes and the final order total are unavailable until
                 business rules are confirmed.
               </p>
+              {selectedCount === 0 && (
+                <p role="status" className="text-xs text-elan-muted">
+                  Select at least one item to continue to checkout.
+                </p>
+              )}
             </div>
 
             <button

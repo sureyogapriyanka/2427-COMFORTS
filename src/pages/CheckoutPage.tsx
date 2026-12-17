@@ -1,6 +1,6 @@
 
 import { useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     ArrowLeft,
     CreditCard,
@@ -69,8 +69,21 @@ function loadCheckoutSelection(): string[] | null {
     }
 }
 
+function getNavigationSelection(state: unknown): string[] | null {
+    if (!state || typeof state !== 'object') return null;
+
+    const selectedItemKeys = (state as Record<string, unknown>)
+        .selectedItemKeys;
+
+    return Array.isArray(selectedItemKeys) &&
+        selectedItemKeys.every((key): key is string => typeof key === 'string')
+        ? selectedItemKeys
+        : null;
+}
+
 export function CheckoutPage() {
     const navigate = useNavigate();
+    const location = useLocation();
 
     const {
         cart,
@@ -78,7 +91,7 @@ export function CheckoutPage() {
     } = useStore();
 
     const [selectedKeys] = useState<string[] | null>(
-        loadCheckoutSelection
+        () => getNavigationSelection(location.state) ?? loadCheckoutSelection()
     );
 
     const [details, setDetails] =
