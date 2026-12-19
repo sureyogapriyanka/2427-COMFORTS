@@ -1,6 +1,6 @@
 
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   ArrowRight,
   Mail,
@@ -100,6 +100,7 @@ const productImageUrl = (image: string) =>
   resolveProductImageUrl(`images/products/${image}`);
 
 export function Footer() {
+  const location = useLocation();
   const year = new Date().getFullYear();
   const [newsletterEmail, setNewsletterEmail] = useState('');
   const [newsletterConsent, setNewsletterConsent] = useState(false);
@@ -294,6 +295,11 @@ export function Footer() {
                 <li key={link.to}>
                   <Link
                     to={link.to}
+                    onClick={() => {
+                      if (link.to === '/contact#contact' && location.pathname === '/contact') {
+                        window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
+                      }
+                    }}
                     className="text-xs text-elan-inverse-muted transition-colors hover:text-elan-ivory"
                   >
                     {link.label}
