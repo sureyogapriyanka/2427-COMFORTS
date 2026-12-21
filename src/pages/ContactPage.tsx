@@ -642,13 +642,6 @@ export function ContactPage() {
         {/* Policies */}
         {activeTab === 'policies' && (
           <div className="mx-auto max-w-4xl">
-            <div className="mb-6 rounded-2xl border border-[#CBD8CA] bg-[#F2F4EF] p-5">
-              <p className="text-xs leading-6 text-elan-sage">
-                Shipping, returns, privacy and purchase terms have not
-                been approved by the store.
-              </p>
-            </div>
-
             <div className="mb-6 flex flex-wrap gap-2">
               {[
                 {
@@ -713,25 +706,21 @@ export function ContactPage() {
                     />
 
                     <h2 className="font-display text-2xl font-medium text-elan-ink">
-                      Shipping Information
+                      Shipping Policy
                     </h2>
                   </div>
 
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Shipping charges are not
-                    calculated or displayed at
-                    checkout.
-                    Delivery coverage, dispatch
-                    timelines, courier partners
-                    and final shipping fees have
-                    not yet been confirmed.
+                    Shipping across India is planned for future live operations, subject to courier availability at the delivery address. Shipping, order processing and delivery are not currently available through this website.
                   </p>
 
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    No real orders or deliveries
-                    are currently processed
-                    through this website.
-                  </p>
+                  <ul className="mt-5 space-y-3 text-sm leading-7 text-elan-muted">
+                    <li><strong className="font-semibold text-elan-ink">Order processing:</strong> If live ordering becomes available, orders are intended to be processed after successful payment confirmation.</li>
+                    <li><strong className="font-semibold text-elan-ink">Delivery timelines:</strong> Estimates may be provided for live orders after courier and fulfilment arrangements are confirmed. No delivery estimate is currently available.</li>
+                    <li><strong className="font-semibold text-elan-ink">Shipping charges:</strong> Any applicable charges are not yet confirmed and would be shown before payment for a live order.</li>
+                    <li><strong className="font-semibold text-elan-ink">Tracking:</strong> Tracking may be provided for live shipments where supported by the courier selected for fulfilment.</li>
+                    <li><strong className="font-semibold text-elan-ink">Delivery issues:</strong> A support process for delayed, missing, incorrectly marked or damaged deliveries will be published when live delivery services are established.</li>
+                  </ul>
                 </>
               )}
 
@@ -744,17 +733,22 @@ export function ContactPage() {
                     />
 
                     <h2 className="font-display text-2xl font-medium text-elan-ink">
-                      Returns
+                      Returns Policy
                     </h2>
                   </div>
 
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    The official returns policy has not been finalized. Eligibility, product condition requirements, hygiene restrictions, time limits and applicable-law requirements require owner and legal review.
+                    If sales become available, return requests must be submitted within 7 days of delivery and will be subject to the conditions below. The current website does not accept orders or process returns.
                   </p>
 
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    Return requests are not currently accepted.
-                  </p>
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Return requests must be submitted within <strong className="font-semibold text-elan-ink">7 days of delivery</strong>.</li>
+                    <li>Products must be unused, unworn, unwashed and in their original condition.</li>
+                    <li>Original packaging, tags and hygiene seals must remain intact wherever applicable.</li>
+                    <li>Innerwear and other hygiene-sensitive products that have been opened, worn or used are not eligible for change-of-mind returns.</li>
+                    <li>Damaged, defective, incorrect or incomplete orders should be reported with supporting photographs.</li>
+                    <li>All requests are subject to verification and approval under the applicable return conditions.</li>
+                  </ul>
                 </>
               )}
 
@@ -762,11 +756,19 @@ export function ContactPage() {
                 <>
                   <div className="flex items-center gap-3">
                     <RotateCcw size={24} className="text-elan-sage" />
-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Exchange Policy Draft</h2>
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Exchange Policy</h2>
                   </div>
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Exchange eligibility, available replacement sizes, hygiene conditions, request windows and shipping responsibility have not been approved. The owner must provide these rules before publication.
+                    If sales become available, exchanges may be requested within 7 days of delivery for eligible products, subject to replacement availability. The current website does not accept orders or process exchanges.
                   </p>
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Exchange requests must be submitted within <strong className="font-semibold text-elan-ink">7 days of delivery</strong>.</li>
+                    <li>Size exchanges may be requested for eligible products.</li>
+                    <li>Products must be unused, unwashed and in their original packaging with applicable tags and hygiene seals intact.</li>
+                    <li>Exchanges are subject to replacement size and product availability.</li>
+                    <li>If the requested replacement is unavailable, the customer will be informed about the available resolution.</li>
+                    <li>Damaged, defective or incorrect products will be reviewed separately.</li>
+                  </ul>
                 </>
               )}
 
@@ -774,11 +776,16 @@ export function ContactPage() {
                 <>
                   <div className="flex items-center gap-3">
                     <CreditCard size={24} className="text-elan-sage" />
-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Refund Policy Draft</h2>
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Refund Policy</h2>
                   </div>
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Refund eligibility, payment methods, processing times, deductions and escalation contacts are not confirmed and require owner and legal approval.
+                    For eligible purchases after live sales begin, approved refunds are intended to be issued to the original payment method, subject to payment-provider support. The current website does not accept payments or process refunds.
                   </p>
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Refund eligibility will be assessed after a returned product or reported issue is reviewed under the final policy.</li>
+                    <li>Any refund timing will depend on the payment provider and the customer’s bank; no processing period has been confirmed.</li>
+                    <li>How shipping or other charges are treated in a refund remains to be confirmed before live sales.</li>
+                  </ul>
                 </>
               )}
 
@@ -786,10 +793,13 @@ export function ContactPage() {
                 <>
                   <div className="flex items-center gap-3">
                     <RotateCcw size={24} className="text-elan-sage" />
-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Cancellation Policy Draft</h2>
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Cancellation Policy</h2>
                   </div>
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Cancellation cutoffs, order-status rules, payment reversals and customer contact steps have not been approved. The owner must define and approve these terms before orders are enabled.
+                    Cancellation rules are not yet confirmed. Before live orders begin, the store will publish whether and how requests can be made, including any deadline, fulfilment-status limitation and approved refund process.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    The website does not currently accept or process real orders or cancellations.
                   </p>
                 </>
               )}
@@ -803,29 +813,39 @@ export function ContactPage() {
                     />
 
                     <h2 className="font-display text-2xl font-medium text-elan-ink">
-                      Privacy Information
+                      Privacy Policy
                     </h2>
                   </div>
 
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Guest cart and wishlist data
-                    is stored in this browser.
-                    Signed-in account and shopping data may also be stored
-                    by the service.
-                    Contact messages and
-                    consented newsletter
-                    subscriptions are stored for
-                    review. Checkout details are
-                    not submitted.
+                    24|27 ÉLAN respects customer privacy and aims to handle personal information responsibly.
                   </p>
 
                   <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    A complete privacy policy
-                    covering data collection,
-                    retention, security and
-                    user rights must be published
-                    before enabling live orders
-                    or customer accounts.
+                    Current website features store the following information in the browser or account database:
+                  </p>
+
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Cart and wishlist selections are saved in this browser.</li>
+                    <li>For signed-in accounts, account details, saved cart and wishlist data, and saved addresses are stored by the service.</li>
+                    <li>Contact inquiry details and consented newsletter email addresses are stored by the service. Inquiries are not emailed or routed to a support team, and newsletter emails are not sent.</li>
+                    <li>The demo checkout form does not submit the entered delivery details or create an order.</li>
+                  </ul>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Account information is used for account and saved-shopping features. Contact and newsletter submissions are recorded for review.
+                  </p>
+
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>The current checkout does not request or submit online payment credentials.</li>
+                  </ul>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Do not share passwords, OTPs or other confidential authentication details through website forms. Delivery and billing data practices for live commercial operations have not yet been published.
+                  </p>
+
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    A complete privacy notice, including confirmed data retention periods, service providers and customer rights, will be published before live commercial operations.
                   </p>
                 </>
               )}
@@ -844,14 +864,20 @@ export function ContactPage() {
                   </div>
 
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Product listings, prices and promotions require
-                    confirmation before they are offered for sale.
+                    These terms describe intended conditions for future live operations and remain subject to confirmation. The current demo does not accept or process real orders or payments.
                   </p>
 
-                  <p className="mt-4 text-sm leading-7 text-elan-muted">
-                    The website does not currently place orders, collect
-                    payments or arrange deliveries. Final commercial terms
-                    must be approved before sales begin.
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Product descriptions, images, prices and availability are subject to confirmation.</li>
+                    <li>Product colours may vary slightly depending on screen settings.</li>
+                    <li>If live ordering is enabled, orders will be subject to successful online payment, stock availability and order confirmation.</li>
+                    <li>Customers placing a live order will need to provide accurate contact and delivery details.</li>
+                    <li>Website content, branding, images and other materials may not be copied or misused without permission.</li>
+                    <li>Applicable consumer protection and other laws will govern customer transactions.</li>
+                    <li>These terms will be updated when the store’s commercial operations and policies are finalized.</li>
+                  </ul>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Online payments are planned for future live operations but are not currently available on this website.
                   </p>
                 </>
               )}
@@ -860,25 +886,29 @@ export function ContactPage() {
                 <>
                   <div className="flex items-center gap-3">
                     <MessageSquare size={24} className="text-elan-sage" />
-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support</h2>
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support Policy</h2>
                   </div>
                   <p className="mt-5 text-sm leading-7 text-elan-muted">
-                    Official support email, phone number, postal address, service hours and response commitments have not been provided. These details must be owner-approved before publication.
+                    Support channels for live operations are being confirmed and are not currently published.
+                  </p>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Once support is available, customers will be able to request assistance with:
+                  </p>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Product information and availability.</li>
+                    <li>Shipping and delivery questions.</li>
+                    <li>Return and exchange requests.</li>
+                    <li>Refund and cancellation enquiries.</li>
+                    <li>Website-related issues.</li>
+                  </ul>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    For a future support request, include the order reference, registered contact details and a clear description of the issue. Do not send sensitive authentication or payment information.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    Support contact details and operating hours will be published once officially confirmed.
                   </p>
                 </>
               )}
-
-              <div className="mt-7 flex items-start gap-2 border-t border-[#E8E1D7] pt-5">
-                <ShieldCheck
-                  size={17}
-                  className="shrink-0 text-elan-sage"
-                />
-
-                <p className="text-xs leading-6 text-elan-muted">
-                  Policy details are pending
-                  business approval.
-                </p>
-              </div>
             </div>
           </div>
         )}
