@@ -20,6 +20,7 @@ import { ProductImage } from '../components/product/ProductImage';
 import { Button } from '../components/ui/Button';
 import { ColorDots } from '../components/product/ColorDots';
 import { useCatalog } from '../context/CatalogContext';
+import { getSizeAvailability } from '../data/sizeInventory';
 
 export function WishlistPage() {
   const { products } = useCatalog();

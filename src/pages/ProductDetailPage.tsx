@@ -43,8 +43,11 @@ export function ProductDetailPage() {
     toggleWishlist,
   } = useStore();
 
+  const normalizeSlug = (value: string | undefined) =>
+    decodeURIComponent(value || '').trim().toLowerCase();
+
   const product = products.find(
-    (item) => item.slug === slug
+    (item) => normalizeSlug(item.slug) === normalizeSlug(slug)
   );
 
   const [selectedColor, setSelectedColor] = useState('');
@@ -177,18 +180,26 @@ export function ProductDetailPage() {
   };
 
   const handleAddToCart = () => {
+    if (product.isDemoContent !== false) return;
     if (product.inventoryStatus === 'out_of_stock') return;
-    if (selectedSize && getSizeAvailability(product, selectedSize).status === 'sold_out') return;
+
     if (product.sizes.length > 0 && !selectedSize) {
       setSizeError(true);
-
       document
         .getElementById('product-size-selector')
-        ?.scrollIntoView({
-          behavior: 'smooth',
-          block: 'center',
-        });
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
 
+    const availability = selectedSize
+      ? getSizeAvailability(product, selectedSize)
+      : { status: 'unknown' as const };
+
+    if (
+      availability.status === 'unknown' ||
+      availability.status === 'sold_out' ||
+      quantity > availability.quantity
+    ) {
       return;
     }
 
@@ -574,7 +585,7 @@ export function ProductDetailPage() {
                 <button
                   type="button"
                   onClick={handleAddToCart}
-                  disabled={product.inventoryStatus === 'out_of_stock'}
+                  disabled={product.isDemoContent !== false || product.inventoryStatus === 'out_of_stock' || (product.sizes.length > 0 && (!selectedSize || ['unknown', 'sold_out'].includes(getSizeAvailability(product, selectedSize).status)))}
                   aria-label={product.inventoryStatus === 'out_of_stock' ? 'Product currently unavailable' : undefined}
                   className={`flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-elan-ivory transition-all active:scale-[0.99] ${added
                       ? 'bg-elan-sage'

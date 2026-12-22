@@ -1,0 +1,1002 @@
+diff --git a/index.html b/index.html
+index 3e14270..dc01164 100644
+--- a/index.html
++++ b/index.html
+@@ -4,18 +4,18 @@
+     <meta charset="UTF-8" />
+     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+-    <title>2427 ÉLAN | Premium Everyday Innerwear &amp; Essentials</title>
++    <title>2427 COMFORTS | Premium Everyday Innerwear &amp; Essentials</title>
+     <meta
+       name="description"
+-      content="2427 ÉLAN — Premium everyday innerwear and daily essentials designed for comfort, confidence, and modern style."
++      content="2427 COMFORTS — Premium everyday innerwear and daily essentials designed for comfort, confidence, and modern style."
+     />
+     <meta name="robots" content="noindex, nofollow, noarchive" />
+     <link rel="canonical" href="https://2427elan.com/" />
+     <meta property="og:type" content="website" />
+-    <meta property="og:title" content="2427 ÉLAN | Client Demo Preview" />
++    <meta property="og:title" content="2427 COMFORTS | Everyday Innerwear" />
+     <meta
+       property="og:description"
+-      content="A non-commercial 2427 ÉLAN storefront preview. Product details, prices, and availability require owner approval."
++      content="Discover 2427 COMFORTS innerwear and everyday essentials."
+     />
+     <meta property="og:url" content="https://2427elan.com/" />
+     <meta property="og:image" content="https://2427elan.com/images/home/hero-poster.webp" />
+diff --git a/src/App.tsx b/src/App.tsx
+index a975f51..891a2f3 100644
+--- a/src/App.tsx
++++ b/src/App.tsx
+@@ -18,6 +18,7 @@ import { AuthModal } from './components/overlays/AuthModal';
+ import { NotificationToast } from './components/overlays/NotificationToast';
+ 
+ import { HomePage } from './pages/HomePage';
++import { DepartmentPage } from './pages/DepartmentPage';
+ import { CategoryPage } from './pages/CategoryPage';
+ import { ProductDetailPage } from './pages/ProductDetailPage';
+ const WishlistPage = lazy(() =>
+@@ -68,6 +69,21 @@ export function App() {
+                                 element={<HomePage />}
+                             />
+ 
++                            <Route
++                                path="/department/:gender"
++                                element={<DepartmentPage />}
++                            />
++
++                            <Route
++                                path="/men"
++                                element={<Navigate to="/department/men" replace />}
++                            />
++
++                            <Route
++                                path="/women"
++                                element={<Navigate to="/department/women" replace />}
++                            />
++
+                             <Route
+                                 path="/category/:slug"
+                                 element={<CategoryPage />}
+diff --git a/src/components/brand/Logo.tsx b/src/components/brand/Logo.tsx
+index a296174..de1c737 100644
+--- a/src/components/brand/Logo.tsx
++++ b/src/components/brand/Logo.tsx
+@@ -45,7 +45,7 @@ export function Logo({
+       to="/"
+       onClick={onClick}
+       className={`group inline-flex items-center ${sizeStyles.gap} transition-opacity hover:opacity-90 ${className}`}
+-      aria-label="2427 ÉLAN Home"
++      aria-label="2427 COMFORTS Home"
+     >
+       {/* Existing 24 | 27 brand emblem */}
+       <div
+@@ -65,7 +65,7 @@ export function Logo({
+           className={`whitespace-nowrap font-sans font-bold leading-none ${sizeStyles.mark} ${inverted ? 'text-elan-ivory' : 'text-elan-ink'
+             }`}
+         >
+-          ÉLAN
++          COMFORTS
+         </span>
+       )}
+     </Link>
+diff --git a/src/components/home/Benefits.tsx b/src/components/home/Benefits.tsx
+index a05e8fe..1185ad3 100644
+--- a/src/components/home/Benefits.tsx
++++ b/src/components/home/Benefits.tsx
+@@ -46,7 +46,7 @@ export function Benefits() {
+       <Container>
+         <SectionHeading
+           align="center"
+-          eyebrow="The 2427 ÉLAN experience"
++          eyebrow="The 2427 COMFORTS experience"
+           title="A clearer way to explore"
+           description="Browse the catalog, compare listed product options and keep a local wishlist as you shop."
+         />
+diff --git a/src/components/home/FabricMarquee.tsx b/src/components/home/FabricMarquee.tsx
+index e12f3db..699fcd7 100644
+--- a/src/components/home/FabricMarquee.tsx
++++ b/src/components/home/FabricMarquee.tsx
+@@ -6,7 +6,7 @@ const MARQUEE_ITEMS = [
+   'FEEL GOOD. WEAR BETTER.',
+   'COMFORT THAT MOVES WITH YOU.',
+   'MADE FOR YOUR EVERYDAY.',
+-  'YOUR COMFORT. YOUR ÉLAN.',
++  'YOUR COMFORT. YOUR 2427.',
+ ];
+ 
+ export function FabricMarquee() {
+diff --git a/src/components/home/Hero.tsx b/src/components/home/Hero.tsx
+index c32a53d..569e64b 100644
+--- a/src/components/home/Hero.tsx
++++ b/src/components/home/Hero.tsx
+@@ -17,8 +17,8 @@ export function Hero() {
+             </p>
+ 
+             <h1 className="mt-7 max-w-xl font-sans text-3xl font-medium leading-[1.12] tracking-tight text-elan-ink sm:text-4xl lg:mt-8 lg:text-[clamp(2.5rem,3vw,3.5rem)]">
+-              Premium Essentials
+-              <span className="block">for Every You</span>
++              Everyday Comfort.
++              <span className="block">Elevated.</span>
+             </h1>
+ 
+             <p className="mt-4 max-w-md text-sm leading-6 text-elan-muted sm:text-base sm:leading-7">
+diff --git a/src/components/home/MenCategories.tsx b/src/components/home/MenCategories.tsx
+index fb31d65..da1c669 100644
+--- a/src/components/home/MenCategories.tsx
++++ b/src/components/home/MenCategories.tsx
+@@ -36,7 +36,7 @@ export function MenCategories() {
+         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+           <div>
+             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-elan-sage">
+-              2427 ÉLAN
++              2427 COMFORTS
+             </span>
+ 
+             <h2 className="mt-1 font-display text-2xl font-semibold text-elan-ink sm:text-3xl">
+@@ -62,7 +62,7 @@ export function MenCategories() {
+             const isBestseller = category.slug === 'men-bestsellers';
+ 
+             const categoryLink = isBestseller
+-              ? '/category/bestsellers'
++              ? '/category/bestsellers?gender=men'
+               : `/category/${category.slug}`;
+ 
+             const hoverImage = hoverImages[category.slug];
+diff --git a/src/components/home/Newsletter.tsx b/src/components/home/Newsletter.tsx
+index b3a8028..fad8fcb 100644
+--- a/src/components/home/Newsletter.tsx
++++ b/src/components/home/Newsletter.tsx
+@@ -48,7 +48,7 @@ export function Newsletter() {
+             <h2 className="font-display text-3xl font-medium leading-[1.1] tracking-tight text-elan-ivory sm:text-5xl">
+               Stay in the Loop.
+               <br />
+-              <span className="italic text-elan-gold">Updates from 2427 ÉLAN.</span>
++              <span className="italic text-elan-gold">Updates from 2427 COMFORTS.</span>
+             </h2>
+ 
+             <p className="mt-4 text-sm font-light leading-relaxed text-elan-ivory/80 sm:text-base">
+diff --git a/src/components/home/WomenCategories.tsx b/src/components/home/WomenCategories.tsx
+index 802a4b2..0f63d02 100644
+--- a/src/components/home/WomenCategories.tsx
++++ b/src/components/home/WomenCategories.tsx
+@@ -38,7 +38,7 @@ export function WomenCategories() {
+         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+           <div>
+             <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-elan-sage">
+-              2427 ÉLAN
++              2427 COMFORTS
+             </span>
+ 
+             <h2 className="mt-1 font-display text-2xl font-semibold text-elan-ink sm:text-3xl">
+@@ -64,7 +64,7 @@ export function WomenCategories() {
+             const isBestseller = category.slug === 'women-bestsellers';
+ 
+             const categoryLink = isBestseller
+-              ? '/category/bestsellers'
++              ? '/category/bestsellers?gender=women'
+               : `/category/${category.slug}`;
+ 
+             const hoverImage = hoverImages[category.slug];
+diff --git a/src/components/layout/AnnouncementBar.tsx b/src/components/layout/AnnouncementBar.tsx
+index 03eef87..7572f50 100644
+--- a/src/components/layout/AnnouncementBar.tsx
++++ b/src/components/layout/AnnouncementBar.tsx
+@@ -10,7 +10,7 @@ export function AnnouncementBar() {
+     <div className="relative z-50 bg-elan-ink text-elan-ivory px-4 py-2 text-[11px] sm:text-xs tracking-wide">
+       <div className="mx-auto flex max-w-7xl items-center justify-between">
+         <div className="flex-1 text-center font-medium">
+-          2427 ÉLAN <span className="mx-2 text-elan-ivory/40">·</span>
++          2427 COMFORTS <span className="mx-2 text-elan-ivory/40">·</span>
+           Everyday Comfort. Elevated.
+         </div>
+ 
+diff --git a/src/components/layout/Footer.tsx b/src/components/layout/Footer.tsx
+index 72eb23f..d5f2178 100644
+--- a/src/components/layout/Footer.tsx
++++ b/src/components/layout/Footer.tsx
+@@ -38,6 +38,22 @@ type BrandValueCard =
+     };
+ 
+ const customerLinks = [
++  {
++    label: 'Shop Men',
++    to: '/department/men',
++  },
++  {
++    label: 'Shop Women',
++    to: '/department/women',
++  },
++  {
++    label: 'New Arrivals',
++    to: '/category/new-arrivals',
++  },
++  {
++    label: 'Bestsellers',
++    to: '/category/bestsellers',
++  },
+   {
+     label: 'Contact Us',
+     to: '/contact',
+@@ -90,7 +106,7 @@ const brandValueImages: BrandValueCard[] = [
+     title: 'Your Trust Matters',
+     description: 'A better shopping experience, with you at the heart of everything.',
+     image: 'elan-brand-trust.webp',
+-    alt: 'A 2427 ÉLAN branded package held in two hands',
++    alt: 'A 2427 COMFORTS branded package held in two hands',
+   },
+ ];
+ 
+@@ -132,7 +148,7 @@ export function Footer() {
+     <footer className="border-t border-[#303236] bg-[#18191B] text-elan-ivory">
+       {/* Brand Values */}
+       <section
+-        aria-label="2427 ÉLAN brand values"
++        aria-label="2427 COMFORTS brand values"
+         className="border-b border-[#E8E1D7] bg-elan-ivory text-elan-ink"
+       >
+         <Container className="py-4 sm:py-5 lg:py-5">
+@@ -141,7 +157,7 @@ export function Footer() {
+               24 <span className="text-elan-sage">|</span> 27
+             </p>
+             <p className="mt-1.5 text-[10px] font-medium uppercase tracking-[0.2em] text-elan-muted sm:text-xs">
+-              Comfort. Quality. Confidence.
++              2427 COMFORTS
+             </p>
+           </div>
+ 
+@@ -263,7 +279,7 @@ export function Footer() {
+             <Logo inverted size="sm" />
+ 
+             <p className="mt-4 max-w-sm text-sm leading-6 text-elan-inverse-muted">
+-              2427 ÉLAN brings together thoughtfully
++              2427 COMFORTS brings together thoughtfully
+               designed everyday innerwear and essentials,
+               with a focus on comfort, simplicity, and
+               effortless style.
+@@ -333,7 +349,7 @@ export function Footer() {
+             </p>
+ 
+             <h3 className="mt-2 font-display text-xl font-medium text-elan-ivory sm:text-2xl">
+-              Discover what's new at 2427 ÉLAN
++              Discover what's new at 2427 COMFORTS
+             </h3>
+ 
+             <p className="mt-2 max-w-xl text-xs leading-5 text-elan-inverse-muted">
+@@ -381,7 +397,7 @@ export function Footer() {
+         {/* Bottom */}
+         <div className="mt-10 flex flex-col gap-5 border-t border-white/10 pt-6 sm:flex-row sm:items-center sm:justify-between">
+           <p className="text-xs text-elan-inverse-muted">
+-            © {year} 2427 ÉLAN. All rights reserved.
++            © {year} 2427 COMFORTS. All rights reserved.
+           </p>
+ 
+           <div className="flex flex-wrap items-center gap-4">
+diff --git a/src/components/layout/Header.tsx b/src/components/layout/Header.tsx
+index f37df7b..ca60b08 100644
+--- a/src/components/layout/Header.tsx
++++ b/src/components/layout/Header.tsx
+@@ -84,7 +84,7 @@ const menItems: DropdownItem[] = [
+         category.image,
+     })),
+   {
+-    slug: 'men-bestsellers',
++    slug: 'bestsellers',
+     title: 'Bestsellers',
+     tagline: 'Popular Picks',
+     image: menImages['men-bestsellers'],
+@@ -106,7 +106,7 @@ const womenItems: DropdownItem[] = [
+         category.image,
+     })),
+   {
+-    slug: 'women-bestsellers',
++    slug: 'bestsellers',
+     title: 'Bestsellers',
+     tagline: 'Popular Picks',
+     image: womenImages['women-bestsellers'],
+@@ -221,7 +221,7 @@ export function Header() {
+               </span>
+ 
+               <Link
+-                to={`/category/${items[0].slug}`}
++                to={gender === 'men' ? '/department/men' : '/department/women'}
+                 onClick={closeDropdown}
+                 className="text-[11px] font-semibold text-elan-sage hover:text-elan-ink"
+               >
+@@ -237,7 +237,9 @@ export function Header() {
+               {items.map((item) => (
+                 <li key={item.slug}>
+                   <Link
+-                    to={`/category/${item.slug}`}
++                    to={item.slug === 'bestsellers'
++                      ? `/category/bestsellers?gender=${gender}`
++                      : `/category/${item.slug}`}
+                     onClick={closeDropdown}
+                     onMouseEnter={() =>
+                       setHoveredItem(item.slug)
+@@ -308,7 +310,9 @@ export function Header() {
+               </p>
+ 
+               <Link
+-                to={`/category/${selected.slug}`}
++                to={selected.slug === 'bestsellers'
++                  ? `/category/bestsellers?gender=${gender}`
++                  : `/category/${selected.slug}`}
+                 onClick={closeDropdown}
+                 className="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-elan-sage hover:text-elan-ink"
+               >
+@@ -370,19 +374,18 @@ export function Header() {
+             onMouseLeave={closeDropdown}
+           >
+             <Link
+-              to="/category/men-underwear"
++              to="/department/men"
+               onFocus={() =>
+                 openDropdown('men')
+               }
+               aria-expanded={
+                 activeDropdown === 'men'
+               }
+-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${location.pathname.startsWith(
+-                '/category/men'
+-              )
++              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
++                location.pathname.startsWith('/department/men') || location.pathname.startsWith('/category/men')
+                   ? 'text-elan-sage'
+                   : 'text-elan-ink hover:text-elan-sage'
+-                }`}
++              }`}
+             >
+               Men
+               <ChevronDown
+@@ -407,19 +410,18 @@ export function Header() {
+             onMouseLeave={closeDropdown}
+           >
+             <Link
+-              to="/category/women-bras"
++              to="/department/women"
+               onFocus={() =>
+                 openDropdown('women')
+               }
+               aria-expanded={
+                 activeDropdown === 'women'
+               }
+-              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${location.pathname.startsWith(
+-                '/category/women'
+-              )
++              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
++                location.pathname.startsWith('/department/women') || location.pathname.startsWith('/category/women')
+                   ? 'text-elan-sage'
+                   : 'text-elan-ink hover:text-elan-sage'
+-                }`}
++              }`}
+             >
+               Women
+               <ChevronDown
+@@ -458,18 +460,6 @@ export function Header() {
+           >
+             Bestsellers
+           </Link>
+-
+-          {/* Sale */}
+-          <Link
+-            to="/category/sale"
+-            className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${location.pathname ===
+-                '/category/sale'
+-                ? 'text-elan-sage'
+-                : 'text-elan-ink hover:text-elan-sage'
+-              }`}
+-          >
+-            Sale
+-          </Link>
+         </nav>
+ 
+         {/* Right Actions */}
+diff --git a/src/components/overlays/AuthModal.tsx b/src/components/overlays/AuthModal.tsx
+index 30b7013..22d334e 100644
+--- a/src/components/overlays/AuthModal.tsx
++++ b/src/components/overlays/AuthModal.tsx
+@@ -176,7 +176,7 @@ export function AuthModal() {
+           </div>
+ 
+           <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-elan-sage">
+-            2427 ÉLAN
++            2427 COMFORTS
+           </p>
+ 
+           <h2
+@@ -194,7 +194,7 @@ export function AuthModal() {
+             {mode === 'signin'
+               ? 'Sign in to continue your comfort journey.'
+               : mode === 'signup'
+-                ? 'Join 2427 ÉLAN and explore your favorite styles.'
++                ? 'Join 2427 COMFORTS and explore your favorite styles.'
+                 : 'Enter your email to request a password reset.'}
+           </p>
+         </div>
+@@ -536,7 +536,7 @@ export function AuthModal() {
+           </div>
+ 
+           <p className="mt-6 text-center text-[10px] leading-5 text-elan-muted">
+-            2427 ÉLAN · Everyday Comfort,
++            2427 COMFORTS · Everyday Comfort,
+             Thoughtfully Designed
+           </p>
+         </div>
+diff --git a/src/components/overlays/CartDrawer.tsx b/src/components/overlays/CartDrawer.tsx
+index 62422bb..0d6c6b5 100644
+--- a/src/components/overlays/CartDrawer.tsx
++++ b/src/components/overlays/CartDrawer.tsx
+@@ -187,7 +187,7 @@ export function CartDrawer() {
+           <div className="flex items-center justify-between">
+             <div>
+               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+-                2427 ÉLAN
++                2427 COMFORTS
+               </p>
+ 
+               <h2 className="mt-1 font-display text-2xl text-elan-ink">
+diff --git a/src/components/overlays/MobileNav.tsx b/src/components/overlays/MobileNav.tsx
+index 3f99389..7bcb130 100644
+--- a/src/components/overlays/MobileNav.tsx
++++ b/src/components/overlays/MobileNav.tsx
+@@ -235,7 +235,7 @@ export function MobileNav() {
+               onClick={closeOverlay}
+               className="block rounded-lg px-3 py-3 text-xs font-medium text-elan-muted hover:bg-white hover:text-elan-ink"
+             >
+-              About 2427 ÉLAN
++              About 2427 COMFORTS
+             </Link>
+ 
+             <Link
+diff --git a/src/components/overlays/SearchModal.tsx b/src/components/overlays/SearchModal.tsx
+index eb39e28..782e196 100644
+--- a/src/components/overlays/SearchModal.tsx
++++ b/src/components/overlays/SearchModal.tsx
+@@ -155,7 +155,7 @@ export function SearchModal() {
+           <div className="mb-4 flex items-center justify-between gap-4">
+             <div>
+               <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+-                2427 ÉLAN
++                2427 COMFORTS
+               </p>
+ 
+               <h2 className="mt-1 font-display text-xl font-medium text-elan-ink sm:text-2xl">
+@@ -418,7 +418,7 @@ export function SearchModal() {
+         {/* Footer */}
+         <div className="flex items-center justify-between gap-3 border-t border-[#E8E1D7] bg-white px-4 py-4 sm:px-7">
+           <span className="text-[11px] text-elan-muted">
+-            2427 ÉLAN Collection
++            2427 COMFORTS Collection
+           </span>
+ 
+           <button
+diff --git a/src/pages/AboutPage.tsx b/src/pages/AboutPage.tsx
+index d327b2b..126f6b7 100644
+--- a/src/pages/AboutPage.tsx
++++ b/src/pages/AboutPage.tsx
+@@ -14,7 +14,7 @@ export function AboutPage() {
+       <Container>
+         <header className="mx-auto max-w-3xl text-center">
+           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+-            2427 ÉLAN
++            2427 COMFORTS
+           </p>
+           <h1 className="mt-3 font-display text-4xl font-medium leading-tight tracking-tight text-elan-ink sm:text-6xl">
+             Everyday Comfort.
+@@ -23,7 +23,7 @@ export function AboutPage() {
+             </span>
+           </h1>
+           <p className="mt-6 text-sm leading-7 text-elan-muted sm:text-base">
+-            Explore the current 2427 ÉLAN catalog of everyday essentials for
++            Explore the current 2427 COMFORTS catalog of everyday essentials for
+             Men and Women. This page describes the storefront preview, not
+             verified company history or product-performance claims.
+           </p>
+diff --git a/src/pages/AccountPage.tsx b/src/pages/AccountPage.tsx
+index 5fe5bd0..a268596 100644
+--- a/src/pages/AccountPage.tsx
++++ b/src/pages/AccountPage.tsx
+@@ -192,7 +192,7 @@ export function AccountPage() {
+                 <UserRound size={21} />
+               </span>
+               <div>
+-                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 ÉLAN</p>
++                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 COMFORTS</p>
+                 <h1 className="font-display text-2xl text-elan-ink">Your account</h1>
+               </div>
+             </div>
+diff --git a/src/pages/AdminPage.tsx b/src/pages/AdminPage.tsx
+index 037731b..70d9834 100644
+--- a/src/pages/AdminPage.tsx
++++ b/src/pages/AdminPage.tsx
+@@ -465,7 +465,7 @@ export function AdminPage() {
+       <Container>
+         <div className="flex flex-wrap items-end justify-between gap-4">
+           <div>
+-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elan-sage">2427 ÉLAN</p>
++            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-elan-sage">2427 COMFORTS</p>
+             <h1 className="mt-2 font-display text-3xl text-elan-ink sm:text-4xl">Admin dashboard</h1>
+             <p className="mt-2 max-w-2xl text-sm leading-6 text-elan-muted">
+               Protected store operations for owner-provisioned administrators. Demo catalog prices and inventory are not approved for sale.
+diff --git a/src/pages/AuthActionPage.tsx b/src/pages/AuthActionPage.tsx
+index 77f1573..8e0cff0 100644
+--- a/src/pages/AuthActionPage.tsx
++++ b/src/pages/AuthActionPage.tsx
+@@ -86,7 +86,7 @@ export function AuthActionPage({ action }: { action: Action }) {
+     <div className="min-h-[60vh] bg-elan-ivory py-12">
+       <Container>
+         <section className="mx-auto max-w-lg rounded-3xl border border-[#E8E1D7] bg-white p-6 sm:p-9">
+-          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 ÉLAN · Account security</p>
++          <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">2427 COMFORTS · Account security</p>
+           <h1 className="mt-2 font-display text-2xl text-elan-ink">
+             {action === 'verify-email' ? 'Verify your email' : 'Choose a new password'}
+           </h1>
+diff --git a/src/pages/CategoryPage.tsx b/src/pages/CategoryPage.tsx
+index 797f487..02b1e3b 100644
+--- a/src/pages/CategoryPage.tsx
++++ b/src/pages/CategoryPage.tsx
+@@ -21,8 +21,7 @@ import { useCatalog } from '../context/CatalogContext';
+ type SortOption =
+   | 'featured'
+   | 'price-low'
+-  | 'price-high'
+-  | 'rating';
++  | 'price-high';
+ 
+ const pricePresets = [
+   { label: 'Under ₹500', min: '', max: '500' },
+@@ -216,10 +215,6 @@ export function CategoryPage() {
+       results.sort((a, b) => a.price - b.price);
+     } else if (selectedSort === 'price-high') {
+       results.sort((a, b) => b.price - a.price);
+-    } else if (selectedSort === 'rating') {
+-      results.sort(
+-        (a, b) => (b.rating || 0) - (a.rating || 0)
+-      );
+     }
+ 
+     return results;
+@@ -369,7 +364,7 @@ export function CategoryPage() {
+               </span>
+ 
+               <span className="text-xs text-elan-muted">
+-                Everyday comfort by 2427 ÉLAN
++                Everyday comfort by 2427 COMFORTS
+               </span>
+             </div>
+           </div>
+@@ -472,7 +467,6 @@ export function CategoryPage() {
+                 <option value="price-high">
+                   Price: High to Low
+                 </option>
+-                <option value="rating">Rating (demo data)</option>
+               </select>
+             </div>
+           </div>
+diff --git a/src/pages/CheckoutPage.tsx b/src/pages/CheckoutPage.tsx
+index 0c2504e..775d211 100644
+--- a/src/pages/CheckoutPage.tsx
++++ b/src/pages/CheckoutPage.tsx
+@@ -35,7 +35,6 @@ type CheckoutDetails = {
+ interface CheckoutConfig {
+     enabled: boolean;
+     currency: string;
+-    razorpayKeyId?: string;
+     message?: string;
+ }
+ 
+@@ -56,35 +55,6 @@ interface CheckoutOrder {
+     }>;
+ }
+ 
+-interface RazorpayPaymentResponse {
+-    razorpay_order_id: string;
+-    razorpay_payment_id: string;
+-    razorpay_signature: string;
+-}
+-
+-interface RazorpayOptions {
+-    key: string;
+-    amount: number;
+-    currency: string;
+-    name: string;
+-    description: string;
+-    order_id: string;
+-    handler: (response: RazorpayPaymentResponse) => void;
+-    modal: { ondismiss: () => void };
+-    theme: { color: string };
+-}
+-
+-interface RazorpayCheckout {
+-    open: () => void;
+-    on: (event: 'payment.failed', callback: (response: { error?: { description?: string } }) => void) => void;
+-}
+-
+-declare global {
+-    interface Window {
+-        Razorpay?: new (options: RazorpayOptions) => RazorpayCheckout;
+-    }
+-}
+-
+ const initialDetails: CheckoutDetails = {
+     fullName: '',
+     email: '',
+@@ -95,26 +65,6 @@ const initialDetails: CheckoutDetails = {
+     pincode: '',
+ };
+ 
+-function loadRazorpayCheckout(): Promise<boolean> {
+-    if (window.Razorpay) return Promise.resolve(true);
+-    const existing = document.querySelector<HTMLScriptElement>('script[data-razorpay-checkout]');
+-    if (existing) {
+-        return new Promise((resolve) => {
+-            existing.addEventListener('load', () => resolve(Boolean(window.Razorpay)), { once: true });
+-            existing.addEventListener('error', () => resolve(false), { once: true });
+-        });
+-    }
+-    return new Promise((resolve) => {
+-        const script = document.createElement('script');
+-        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+-        script.async = true;
+-        script.dataset.razorpayCheckout = 'true';
+-        script.onload = () => resolve(Boolean(window.Razorpay));
+-        script.onerror = () => resolve(false);
+-        document.head.appendChild(script);
+-    });
+-}
+-
+ function getItemKey(
+     productId: string,
+     color: string,
+@@ -335,115 +285,11 @@ export function CheckoutPage() {
+             return;
+         }
+ 
+-        if (configError) {
+-            setError(`Checkout availability could not be verified: ${configError}`);
+-            return;
+-        }
+-        if (!checkoutConfig) {
+-            setError('Checking checkout availability. Please try again in a moment.');
+-            return;
+-        }
+-
+-        if (!checkoutConfig?.enabled) {
+-            setSuccessMessage(
+-                'Your details are valid for this demo. Checkout is disabled, so no order was placed and no payment was collected.'
+-            );
+-            return;
+-        }
+-        if (!user) {
+-            setError('Sign in to continue with the owner-enabled test checkout.');
+-            openOverlay('auth');
+-            return;
+-        }
+-        if (!checkoutConfig.razorpayKeyId) {
+-            setError('Test payment configuration is incomplete. No order was placed.');
+-            return;
+-        }
++        setSuccessMessage(
++            'Your details are valid for this demo. No order was placed and no payment was collected.'
++        );
++        return;
+ 
+-        setIsSubmitting(true);
+-        try {
+-            const checkoutPayload = {
+-                items: checkoutItems.map((item) => ({
+-                    productId: item.product.id,
+-                    selectedColor: item.selectedColor,
+-                    selectedSize: item.selectedSize,
+-                    quantity: item.quantity,
+-                })),
+-                shippingAddress: {
+-                    fullName: details.fullName.trim(),
+-                    phone: details.phone.trim(),
+-                    addressLine1: details.address.trim(),
+-                    city: details.city.trim(),
+-                    state: details.state.trim(),
+-                    postalCode: details.pincode.trim(),
+-                    country: 'India',
+-                },
+-            };
+-            const fingerprint = JSON.stringify(checkoutPayload);
+-            const requestId = fingerprint === lastCheckoutFingerprint
+-                ? checkoutRequestId
+-                : crypto.randomUUID();
+-            setCheckoutRequestId(requestId);
+-            setLastCheckoutFingerprint(fingerprint);
+-            const order = await apiRequest<CheckoutOrder>('/orders', {
+-                method: 'POST',
+-                headers: { 'Idempotency-Key': requestId },
+-                body: JSON.stringify({
+-                    ...checkoutPayload,
+-                    checkoutRequestId: requestId,
+-                }),
+-            });
+-            setServerQuote(order);
+-            const orderId = order._id ?? order.id;
+-            if (!orderId) throw new Error('The server did not return an order reference.');
+-            const payment = await apiRequest<{
+-                orderId: string;
+-                amount: number;
+-                currency: string;
+-                keyId: string;
+-            }>(`/orders/${encodeURIComponent(orderId)}/payment`, { method: 'POST' });
+-            if (!window.Razorpay && !(await loadRazorpayCheckout())) {
+-                throw new Error('The Razorpay test checkout could not be loaded.');
+-            }
+-            if (!window.Razorpay) throw new Error('The Razorpay test checkout is unavailable.');
+-
+-            const checkout = new window.Razorpay({
+-                key: payment.keyId || checkoutConfig.razorpayKeyId,
+-                amount: payment.amount,
+-                currency: payment.currency,
+-                name: '2427 ÉLAN',
+-                description: `Order ${order.orderNumber}`,
+-                order_id: payment.orderId,
+-                theme: { color: '#343a35' },
+-                modal: {
+-                    ondismiss: () => setError('Payment was cancelled. The reservation will expire automatically if payment is not completed.'),
+-                },
+-                handler: async (response) => {
+-                    try {
+-                        await apiRequest(`/orders/${encodeURIComponent(orderId)}/payment/verify`, {
+-                            method: 'POST',
+-                            body: JSON.stringify(response),
+-                        });
+-                        setSuccessMessage(`Test payment verified for order ${order.orderNumber}.`);
+-                        setPaymentComplete(true);
+-                    } catch (verificationError) {
+-                        setError(verificationError instanceof Error
+-                            ? `Payment verification failed: ${verificationError.message}`
+-                            : 'Payment verification failed. Contact the store owner before retrying.');
+-                    }
+-                },
+-            });
+-            checkout.on('payment.failed', (response) => {
+-                setError(response.error?.description || 'Test payment failed. No successful payment was recorded.');
+-            });
+-            checkout.open();
+-        } catch (checkoutError) {
+-            setError(checkoutError instanceof Error
+-                ? checkoutError.message
+-                : 'Checkout could not be completed.');
+-        } finally {
+-            setIsSubmitting(false);
+-        }
+     };
+ 
+     // Empty Cart or No Selected Products
+@@ -507,11 +353,11 @@ export function CheckoutPage() {
+                 {/* Page Header */}
+                 <div className="mb-9">
+                     <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+-                        2427 ÉLAN
++                        2427 COMFORTS
+                     </p>
+ 
+                     <h1 className="mt-2 font-display text-3xl font-medium text-elan-ink sm:text-4xl">
+-                        {checkoutConfig?.enabled ? 'Secure Checkout' : 'Checkout Preview'}
++                        Checkout Preview
+                     </h1>
+ 
+                     <p className="mt-3 text-sm text-elan-muted">
+@@ -519,11 +365,7 @@ export function CheckoutPage() {
+                         review your selected products.
+                     </p>
+                     <p className="mt-3 rounded-xl border border-[#E8E1D7] bg-white p-4 text-xs leading-5 text-[#6B5425]">
+-                        {checkoutConfig?.enabled
+-                            ? 'Test-mode checkout is owner-enabled. Prices, inventory and policy settings must be approved before commercial use. Payments are limited to Razorpay test mode.'
+-                            : configError
+-                                ? 'Checkout status could not be verified. No order or payment can be submitted.'
+-                                : 'Client demo only. Prices and inventory are sample data; shipping, taxes, delivery and returns are not confirmed. No order is placed and no payment is collected.'}
++                        Client demo only. Prices and inventory are sample data; shipping, taxes, delivery and returns are not confirmed. No order is placed and no payment is collected.
+                     </p>
+                 </div>
+ 
+@@ -753,19 +595,17 @@ export function CheckoutPage() {
+                                     </h2>
+ 
+                                     <p className="mt-1 text-xs text-elan-muted">
+-                                        {checkoutConfig?.enabled ? 'Razorpay test mode only' : 'Unavailable in this demo'}
++                                        Unavailable in this demo
+                                     </p>
+                                 </div>
+                             </div>
+ 
+                             <div className="rounded-xl border border-[#E8E1D7] bg-elan-ivory p-4">
+                                 <p className="text-sm font-semibold text-elan-ink">
+-                                    {checkoutConfig?.enabled ? 'Razorpay TEST MODE' : 'Checkout is disabled'}
++                                    Demo checkout
+                                 </p>
+                                 <p className="mt-1 text-xs leading-5 text-elan-muted">
+-                                    {checkoutConfig?.enabled
+-                                        ? 'Only the backend-calculated INR amount is sent to the test gateway. Live payments and Cash on Delivery are not available.'
+-                                        : configError || checkoutConfig?.message || 'Commercial checkout and all payments remain disabled for this preview.'}
++                                    Commercial checkout and all payments remain disabled for this preview.
+                                 </p>
+                             </div>
+ 
+@@ -776,7 +616,7 @@ export function CheckoutPage() {
+                                 />
+ 
+                                 <p className="text-xs leading-5 text-elan-muted">
+-                                    Checkout is disabled unless the server explicitly enables the fully configured test-mode flow. Live payments are not supported.
++                                    No order or payment is submitted. Live payments are not supported.
+                                 </p>
+                             </div>
+                         </section>
+@@ -796,10 +636,10 @@ export function CheckoutPage() {
+ 
+                             <button
+                                 type="submit"
+-                                disabled={isSubmitting || paymentComplete || !checkoutConfig || Boolean(configError)}
++                                disabled={isSubmitting || paymentComplete}
+                                 className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-elan-ink px-5 py-3.5 text-sm font-semibold text-elan-ivory transition-colors hover:bg-elan-ink-hover disabled:cursor-not-allowed disabled:opacity-60"
+                             >
+-                                {isSubmitting ? 'Preparing secure checkout…' : checkoutConfig?.enabled ? 'Continue to Test Payment' : 'Review Demo Details'}
++                                {isSubmitting ? 'Preparing preview…' : 'Review Demo Details'}
+                                 <ArrowRight size={18} />
+                             </button>
+ 
+@@ -832,7 +672,7 @@ export function CheckoutPage() {
+                             )}
+ 
+                             <p className="mt-4 text-center text-xs text-elan-muted">
+-                                {checkoutConfig?.enabled ? 'Razorpay test mode only — no live payment.' : 'Demo checkout only — no real order or payment.'}
++                                Demo checkout only — no real order or payment.
+                             </p>
+                         </section>
+                     </form>
+@@ -929,9 +769,7 @@ export function CheckoutPage() {
+                             </div>
+ 
+                             {!activeServerQuote && <p className="rounded-lg bg-[#F2F4EF] p-3 text-xs leading-5 text-elan-sage">
+-                                {checkoutConfig?.enabled
+-                                    ? 'The server will calculate payable prices, shipping and tax before sending the amount to Razorpay.'
+-                                    : 'Shipping rates and payment processing are unavailable until store policies are approved.'}
++                                Shipping rates and payment processing are unavailable until store policies are approved.
+                             </p>}
+ 
+                             <div className="flex justify-between border-t border-[#EEE7DE] pt-4 text-base font-bold text-elan-ink">
+diff --git a/src/pages/ContactPage.tsx b/src/pages/ContactPage.tsx
+index 093ba85..bd99043 100644
+--- a/src/pages/ContactPage.tsx
++++ b/src/pages/ContactPage.tsx
+@@ -218,7 +218,7 @@ export function ContactPage() {
+         {/* Header */}
+         <div className="mx-auto mb-10 max-w-2xl text-center">
+           <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+-            2427 ÉLAN
++            2427 COMFORTS
+           </p>
+ 
+           <h1 className="mt-3 font-display text-3xl font-medium text-elan-ink sm:text-5xl">
+@@ -488,7 +488,7 @@ export function ContactPage() {
+                 <p className="text-xs leading-6 text-elan-sage">
+                   These measurements are illustrative
+                   sizing references, not verified
+-                  2427 ÉLAN product specifications.
++                  2427 COMFORTS product specifications.
+                   Always check the actual product
+                   measurements before purchasing.
+                 </p>
+diff --git a/src/pages/DepartmentPage.tsx b/src/pages/DepartmentPage.tsx
+new file mode 100644
+index 0000000..3fa634a
+--- /dev/null
++++ b/src/pages/DepartmentPage.tsx
+@@ -0,0 +1,88 @@
++import { ArrowRight, ChevronRight } from 'lucide-react';
++import { Link, useParams } from 'react-router-dom';
++import { Container } from '../components/ui/Container';
++import { MenCategories } from '../components/home/MenCategories';
++import { WomenCategories } from '../components/home/WomenCategories';
++import { useCatalog } from '../context/CatalogContext';
++import { ProductCard } from '../components/product/ProductCard';
++
++const assetUrl = (path: string): string =>
++  `${import.meta.env.BASE_URL}${path.replace(/^\/+/, '')}`;
++
++export function DepartmentPage() {
++  const { gender } = useParams<{ gender: 'men' | 'women' }>();
++  const isMen = gender === 'men';
++  const { products } = useCatalog();
++  const featured = products
++    .filter((product) => product.gender === (isMen ? 'men' : 'women'))
++    .slice(0, 4);
++
++  return (
++    <main className="min-h-screen bg-white">
++      <Container>
++        <nav aria-label="Breadcrumb" className="flex items-center gap-2 py-5 text-xs text-elan-muted">
++          <Link to="/" className="hover:text-elan-ink">Home</Link>
++          <ChevronRight size={13} />
++          <span className="font-medium text-elan-ink">{isMen ? 'Men' : 'Women'}</span>
++        </nav>
++      </Container>
++
++      <section className="overflow-hidden border-y border-[#E8E5E0] bg-[#F4F0EA]">
++        <Container size="full" className="!px-0">
++          <div className="grid lg:grid-cols-[1fr_1.15fr]">
++            <div className="flex min-h-[330px] flex-col justify-center px-6 py-10 sm:px-10 lg:min-h-[420px] lg:px-[clamp(2.5rem,7vw,7rem)]">
++              <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
++                2427 COMFORTS
++              </p>
++              <h1 className="mt-4 font-display text-4xl font-medium leading-tight text-elan-ink sm:text-5xl">
++                {isMen ? "Men's Collection" : "Women's Collection"}
++              </h1>
++              <p className="mt-4 max-w-md text-sm leading-7 text-elan-muted sm:text-base">
++                {isMen
++                  ? 'Everyday underwear and essentials designed for ease, support and all-day comfort.'
++                  : 'Soft, considered innerwear and lounge essentials made for effortless everyday confidence.'}
++              </p>
++              <Link
++                to={isMen ? '/category/men-underwear' : '/category/women-bras'}
++                className="mt-7 inline-flex min-h-12 w-fit items-center gap-2 bg-elan-ink px-6 text-xs font-bold tracking-wide text-elan-ivory hover:bg-elan-ink-hover"
++              >
++                SHOP {isMen ? 'MEN' : 'WOMEN'}
++                <ArrowRight size={16} />
++              </Link>
++            </div>
++            <div className="h-[300px] overflow-hidden sm:h-[380px] lg:h-[420px]">
++              <img
++                src={assetUrl(isMen ? 'images/home/men-collection.webp' : 'images/home/women-collection.webp')}
++                alt={isMen ? 'Men’s collection campaign' : 'Women’s collection campaign'}
++                className="h-full w-full object-cover"
++                loading="eager"
++              />
++            </div>
++          </div>
++        </Container>
++      </section>
++
++      {isMen ? <MenCategories /> : <WomenCategories />}
++
++      <section className="bg-elan-ivory py-10 sm:py-14">
++        <Container>
++          <div className="mb-7 flex items-end justify-between gap-4">
++            <div>
++              <p className="eyebrow mb-2">Featured edit</p>
++              <h2 className="font-display text-3xl font-medium text-elan-ink">Popular now</h2>
++            </div>
++          </div>
++          {featured.length > 0 ? (
++            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
++              {featured.map((product) => <ProductCard key={product.id} product={product} />)}
++            </div>
++          ) : (
++            <p className="rounded-xl border border-[#E8E5E0] bg-white p-5 text-sm text-elan-muted">
++              No featured products are available from the catalog yet.
++            </p>
++          )}
++        </Container>
++      </section>
++    </main>
++  );
++}
+diff --git a/src/pages/HomePage.tsx b/src/pages/HomePage.tsx
+index 1105573..1693d1b 100644
+--- a/src/pages/HomePage.tsx
++++ b/src/pages/HomePage.tsx
+@@ -3,6 +3,8 @@ import { Hero } from '../components/home/Hero';
+ import { CategoryCards } from '../components/home/CategoryCards';
+ import { FabricMarquee } from '../components/home/FabricMarquee';
+ import { FeaturedProducts } from '../components/home/FeaturedProducts';
++import { MenCategories } from '../components/home/MenCategories';
++import { WomenCategories } from '../components/home/WomenCategories';
+ 
+ export function HomePage() {
+   return (
+@@ -10,6 +12,8 @@ export function HomePage() {
+       <Hero />
+       <FabricMarquee />
+       <CategoryCards />
++      <MenCategories />
++      <WomenCategories />
+       <FeaturedProducts />
+     </main>
+   );
