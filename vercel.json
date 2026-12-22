@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "/2427-COMFORTS/",
+      "permanent": true
+    },
+    {
+      "source": "/2427-COMFORTS",
+      "destination": "/2427-COMFORTS/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/2427-COMFORTS/api",
+      "destination": "https://two427-elan-client-preview.onrender.com/api"
+    },
+    {
+      "source": "/2427-COMFORTS/api/:path*",
+      "destination": "https://two427-elan-client-preview.onrender.com/api/:path*"
+    },
+    {
+      "source": "/2427-COMFORTS/",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/2427-COMFORTS/:path*",
+      "destination": "/:path*"
+    }
+  ]
+}

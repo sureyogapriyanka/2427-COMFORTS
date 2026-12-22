@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Container } from '../ui/Container';
 import { SectionHeading } from '../ui/SectionHeading';
 import { ProductCard } from '../product/ProductCard';
-import { PRODUCTS } from '../../data/catalog';
+import { useCatalog } from '../../context/CatalogContext';
 
 export function NewArrivals() {
+  const { products } = useCatalog();
   const [filter, setFilter] = useState<'all' | 'men' | 'women'>('all');
 
-  const newProducts = PRODUCTS.filter(
+  const newProducts = products.filter(
     (p) => p.badge === 'New' || p.category === 'new-arrivals'
   );
 
@@ -20,21 +21,22 @@ export function NewArrivals() {
   });
 
   return (
-    <section className="py-16 sm:py-24 bg-[#FAF8F5]">
+    <section className="py-16 sm:py-24 bg-elan-ivory">
       <Container>
         <SectionHeading
-          eyebrow="Fresh Off the Loom"
-          title="New Arrivals &amp; Season Firsts"
-          description="Crafted in limited atelier batches. New silhouettes, breathable ribs, and bonded edges ready for your rotation."
+          eyebrow="Recently added styles"
+          title="New Arrivals"
+          description="Explore products marked as new in the current catalog."
           action={
             <div className="flex items-center gap-2 rounded-full border border-[#E8E1D7] bg-white p-1">
               <button
                 type="button"
                 onClick={() => setFilter('all')}
+                aria-pressed={filter === 'all'}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                   filter === 'all'
-                    ? 'bg-[#1F2022] text-[#FAF8F5] shadow-xs'
-                    : 'text-[#6B6F76] hover:text-[#1F2022]'
+                    ? 'bg-elan-ink text-elan-ivory shadow-xs'
+                    : 'text-elan-muted hover:text-elan-ink'
                 }`}
               >
                 All New
@@ -42,10 +44,11 @@ export function NewArrivals() {
               <button
                 type="button"
                 onClick={() => setFilter('men')}
+                aria-pressed={filter === 'men'}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                   filter === 'men'
-                    ? 'bg-[#1F2022] text-[#FAF8F5] shadow-xs'
-                    : 'text-[#6B6F76] hover:text-[#1F2022]'
+                    ? 'bg-elan-ink text-elan-ivory shadow-xs'
+                    : 'text-elan-muted hover:text-elan-ink'
                 }`}
               >
                 Men's Drops
@@ -53,10 +56,11 @@ export function NewArrivals() {
               <button
                 type="button"
                 onClick={() => setFilter('women')}
+                aria-pressed={filter === 'women'}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-all ${
                   filter === 'women'
-                    ? 'bg-[#1F2022] text-[#FAF8F5] shadow-xs'
-                    : 'text-[#6B6F76] hover:text-[#1F2022]'
+                    ? 'bg-elan-ink text-elan-ivory shadow-xs'
+                    : 'text-elan-muted hover:text-elan-ink'
                 }`}
               >
                 Women's Drops
@@ -74,7 +78,7 @@ export function NewArrivals() {
         <div className="mt-12 text-center">
           <Link
             to="/category/new-arrivals"
-            className="inline-flex items-center gap-2 rounded-full border border-[#1F2022] px-6 py-3 text-xs font-semibold uppercase tracking-wider text-[#1F2022] hover:bg-[#1F2022] hover:text-white transition-all shadow-xs"
+            className="inline-flex items-center gap-2 rounded-full border border-elan-ink px-6 py-3 text-xs font-semibold uppercase tracking-wider text-elan-ink hover:bg-elan-ink hover:text-elan-ivory transition-all shadow-xs"
           >
             <span>Explore All New Arrivals</span>
             <ArrowRight className="h-4 w-4" />

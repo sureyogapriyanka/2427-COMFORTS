@@ -1,0 +1,270 @@
+[1mdiff --git a/src/pages/ContactPage.tsx b/src/pages/ContactPage.tsx[m
+[1mindex a589ef2..869b34a 100644[m
+[1m--- a/src/pages/ContactPage.tsx[m
+[1m+++ b/src/pages/ContactPage.tsx[m
+[36m@@ -642,13 +642,6 @@[m [mexport function ContactPage() {[m
+         {/* Policies */}[m
+         {activeTab === 'policies' && ([m
+           <div className="mx-auto max-w-4xl">[m
+[31m-            <div className="mb-6 rounded-2xl border border-[#CBD8CA] bg-[#F2F4EF] p-5">[m
+[31m-              <p className="text-xs leading-6 text-elan-sage">[m
+[31m-                Shipping, returns, privacy and purchase terms have not[m
+[31m-                been approved by the store.[m
+[31m-              </p>[m
+[31m-            </div>[m
+[31m-[m
+             <div className="mb-6 flex flex-wrap gap-2">[m
+               {[[m
+                 {[m
+[36m@@ -713,25 +706,22 @@[m [mexport function ContactPage() {[m
+                     />[m
+ [m
+                     <h2 className="font-display text-2xl font-medium text-elan-ink">[m
+[31m-                      Shipping Information[m
+[32m+[m[32m                      Shipping Policy[m
+                     </h2>[m
+                   </div>[m
+ [m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Shipping charges are not[m
+[31m-                    calculated or displayed at[m
+[31m-                    checkout.[m
+[31m-                    Delivery coverage, dispatch[m
+[31m-                    timelines, courier partners[m
+[31m-                    and final shipping fees have[m
+[31m-                    not yet been confirmed.[m
+[32m+[m[32m                    24|27 ÉLAN aims to make shopping convenient for customers across India.[m
+                   </p>[m
+ [m
+[31m-                  <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[31m-                    No real orders or deliveries[m
+[31m-                    are currently processed[m
+[31m-                    through this website.[m
+[31m-                  </p>[m
+[32m+[m[32m                  <ul className="mt-5 space-y-3 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li><strong className="font-semibold text-elan-ink">Delivery coverage:</strong> Shipping is planned across India, subject to courier service availability at the delivery address.</li>[m
+[32m+[m[32m                    <li><strong className="font-semibold text-elan-ink">Order processing:</strong> Orders will be processed after successful payment confirmation.</li>[m
+[32m+[m[32m                    <li><strong className="font-semibold text-elan-ink">Delivery timelines:</strong> Estimated delivery timelines will be displayed or communicated once courier and fulfilment arrangements are confirmed.</li>[m
+[32m+[m[32m                    <li><strong className="font-semibold text-elan-ink">Shipping charges:</strong> Applicable shipping charges, if any, will be shown before payment.</li>[m
+[32m+[m[32m                    <li><strong className="font-semibold text-elan-ink">Tracking:</strong> Tracking information will be shared when supported by the selected courier.</li>[m
+[32m+[m[32m                    <li><strong className="font-semibold text-elan-ink">Delivery issues:</strong> Delayed, incorrectly marked, missing or damaged deliveries should be reported through the support channel published for live operations.</li>[m
+[32m+[m[32m                  </ul>[m
+                 </>[m
+               )}[m
+ [m
+[36m@@ -744,17 +734,22 @@[m [mexport function ContactPage() {[m
+                     />[m
+ [m
+                     <h2 className="font-display text-2xl font-medium text-elan-ink">[m
+[31m-                      Returns[m
+[32m+[m[32m                      Returns Policy[m
+                     </h2>[m
+                   </div>[m
+ [m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    The official returns policy has not been finalized. Eligibility, product condition requirements, hygiene restrictions, time limits and applicable-law requirements require owner and legal review.[m
+[32m+[m[32m                    We aim to maintain product quality and hygiene standards.[m
+                   </p>[m
+ [m
+[31m-                  <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[31m-                    Return requests are not currently accepted.[m
+[31m-                  </p>[m
+[32m+[m[32m                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Return requests must be submitted within <strong className="font-semibold text-elan-ink">7 days of delivery</strong>.</li>[m
+[32m+[m[32m                    <li>Products must be unused, unworn, unwashed and in their original condition.</li>[m
+[32m+[m[32m                    <li>Original packaging, tags and hygiene seals must remain intact wherever applicable.</li>[m
+[32m+[m[32m                    <li>Innerwear and other hygiene-sensitive products that have been opened, worn or used are not eligible for change-of-mind returns.</li>[m
+[32m+[m[32m                    <li>Damaged, defective, incorrect or incomplete orders should be reported with supporting photographs.</li>[m
+[32m+[m[32m                    <li>All requests are subject to verification and approval under the applicable return conditions.</li>[m
+[32m+[m[32m                  </ul>[m
+                 </>[m
+               )}[m
+ [m
+[36m@@ -762,11 +757,19 @@[m [mexport function ContactPage() {[m
+                 <>[m
+                   <div className="flex items-center gap-3">[m
+                     <RotateCcw size={24} className="text-elan-sage" />[m
+[31m-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Exchange Policy Draft</h2>[m
+[32m+[m[32m                    <h2 className="font-display text-2xl font-medium text-elan-ink">Exchange Policy</h2>[m
+                   </div>[m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Exchange eligibility, available replacement sizes, hygiene conditions, request windows and shipping responsibility have not been approved. The owner must provide these rules before publication.[m
+[32m+[m[32m                    We intend to provide exchanges for eligible products, subject to availability.[m
+                   </p>[m
+[32m+[m[32m                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Exchange requests must be submitted within <strong className="font-semibold text-elan-ink">7 days of delivery</strong>.</li>[m
+[32m+[m[32m                    <li>Size exchanges may be requested for eligible products.</li>[m
+[32m+[m[32m                    <li>Products must be unused, unwashed and in their original packaging with applicable tags and hygiene seals intact.</li>[m
+[32m+[m[32m                    <li>Exchanges are subject to replacement size and product availability.</li>[m
+[32m+[m[32m                    <li>If the requested replacement is unavailable, the customer will be informed about the available resolution.</li>[m
+[32m+[m[32m                    <li>Damaged, defective or incorrect products will be reviewed separately.</li>[m
+[32m+[m[32m                  </ul>[m
+                 </>[m
+               )}[m
+ [m
+[36m@@ -774,11 +777,18 @@[m [mexport function ContactPage() {[m
+                 <>[m
+                   <div className="flex items-center gap-3">[m
+                     <CreditCard size={24} className="text-elan-sage" />[m
+[31m-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Refund Policy Draft</h2>[m
+[32m+[m[32m                    <h2 className="font-display text-2xl font-medium text-elan-ink">Refund Policy</h2>[m
+                   </div>[m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Refund eligibility, payment methods, processing times, deductions and escalation contacts are not confirmed and require owner and legal approval.[m
+[32m+[m[32m                    Approved refunds will be issued to the original payment method used for the purchase.[m
+                   </p>[m
+[32m+[m[32m                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Refund eligibility will be assessed after the returned product or issue has been verified.</li>[m
+[32m+[m[32m                    <li>Approved refunds will be initiated through the original payment method, subject to payment provider support.</li>[m
+[32m+[m[32m                    <li>The time taken for the refund to appear in the customer’s account depends on the payment provider and bank.</li>[m
+[32m+[m[32m                    <li>Any eligible refund status update will follow the communication process confirmed for live operations.</li>[m
+[32m+[m[32m                    <li>Shipping charges and other applicable charges will be handled according to the confirmed refund rules.</li>[m
+[32m+[m[32m                  </ul>[m
+                 </>[m
+               )}[m
+ [m
+[36m@@ -786,10 +796,13 @@[m [mexport function ContactPage() {[m
+                 <>[m
+                   <div className="flex items-center gap-3">[m
+                     <RotateCcw size={24} className="text-elan-sage" />[m
+[31m-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Cancellation Policy Draft</h2>[m
+[32m+[m[32m                    <h2 className="font-display text-2xl font-medium text-elan-ink">Cancellation Policy</h2>[m
+                   </div>[m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Cancellation cutoffs, order-status rules, payment reversals and customer contact steps have not been approved. The owner must define and approve these terms before orders are enabled.[m
+[32m+[m[32m                    Cancellation rules are not yet confirmed. Before live orders begin, the store will publish whether and how requests can be made, including any deadline, fulfilment-status limitation and approved refund process.[m
+[32m+[m[32m                  </p>[m
+[32m+[m[32m                  <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    The website does not currently accept or process real orders or cancellations.[m
+                   </p>[m
+                 </>[m
+               )}[m
+[36m@@ -803,29 +816,41 @@[m [mexport function ContactPage() {[m
+                     />[m
+ [m
+                     <h2 className="font-display text-2xl font-medium text-elan-ink">[m
+[31m-                      Privacy Information[m
+[32m+[m[32m                      Privacy Policy[m
+                     </h2>[m
+                   </div>[m
+ [m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Guest cart and wishlist data[m
+[31m-                    is stored in this browser.[m
+[31m-                    Signed-in account and shopping data may also be stored[m
+[31m-                    by the service.[m
+[31m-                    Contact messages and[m
+[31m-                    consented newsletter[m
+[31m-                    subscriptions are stored for[m
+[31m-                    review. Checkout details are[m
+[31m-                    not submitted.[m
+[32m+[m[32m                    24|27 ÉLAN respects customer privacy and aims to handle personal information responsibly.[m
+[32m+[m[32m                  </p>[m
+[32m+[m
+[32m+[m[32m                  <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Current website features store the following information in the database or browser as applicable:[m
+[32m+[m[32m                  </p>[m
+[32m+[m
+[32m+[m[32m                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Guest cart and wishlist selections are kept in browser storage.</li>[m
+[32m+[m[32m                    <li>Account details and authenticated shopping information may be stored for an account session.</li>[m
+[32m+[m[32m                    <li>Contact inquiries and consented newsletter subscriptions are stored for review.</li>[m
+[32m+[m[32m                    <li>The demo checkout form does not currently submit delivery or order details.</li>[m
+[32m+[m[32m                  </ul>[m
+[32m+[m
+[32m+[m[32m                  <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Stored account and form information is used for the relevant website and service functions. The site applies request validation, origin controls and access controls to supported write operations.[m
+[32m+[m[32m                  </p>[m
+[32m+[m
+[32m+[m[32m                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Account passwords are not stored as plain text.</li>[m
+[32m+[m[32m                    <li>Contact and newsletter submissions are stored for review; marketing emails are not sent by the demo.</li>[m
+[32m+[m[32m                    <li>Online payment credentials are not entered or retained by the current demo checkout.</li>[m
+[32m+[m[32m                  </ul>[m
+[32m+[m
+[32m+[m[32m                  <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Customers should not share passwords, OTPs or confidential authentication details through website forms. Delivery and billing data practices for live commercial operations have not yet been fully published.[m
+                   </p>[m
+ [m
+                   <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[31m-                    A complete privacy policy[m
+[31m-                    covering data collection,[m
+[31m-                    retention, security and[m
+[31m-                    user rights must be published[m
+[31m-                    before enabling live orders[m
+[31m-                    or customer accounts.[m
+[32m+[m[32m                    A complete privacy notice, including confirmed data retention periods, service providers and customer rights, will be published before live commercial operations.[m
+                   </p>[m
+                 </>[m
+               )}[m
+[36m@@ -844,14 +869,20 @@[m [mexport function ContactPage() {[m
+                   </div>[m
+ [m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Product listings, prices and promotions require[m
+[31m-                    confirmation before they are offered for sale.[m
+[32m+[m[32m                    By accessing the 24|27 ÉLAN website, customers agree to use the website responsibly and provide accurate information.[m
+                   </p>[m
+ [m
+[31m-                  <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[31m-                    The website does not currently place orders, collect[m
+[31m-                    payments or arrange deliveries. Final commercial terms[m
+[31m-                    must be approved before sales begin.[m
+[32m+[m[32m                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Product descriptions, images, prices and availability are subject to confirmation.</li>[m
+[32m+[m[32m                    <li>Product colours may vary slightly depending on screen settings.</li>[m
+[32m+[m[32m                    <li>Live orders will be subject to successful online payment, stock availability and order confirmation.</li>[m
+[32m+[m[32m                    <li>Customers must provide accurate contact and delivery details.</li>[m
+[32m+[m[32m                    <li>Website content, branding, images and other materials may not be copied or misused without permission.</li>[m
+[32m+[m[32m                    <li>Applicable consumer protection and other laws will govern customer transactions.</li>[m
+[32m+[m[32m                    <li>These terms will be updated when the store’s commercial operations and policies are finalized.</li>[m
+[32m+[m[32m                  </ul>[m
+[32m+[m[32m                  <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Online payments are planned for live operations. The current demo checkout is not enabled to accept real payments or submit real orders.[m
+                   </p>[m
+                 </>[m
+               )}[m
+[36m@@ -860,25 +891,29 @@[m [mexport function ContactPage() {[m
+                 <>[m
+                   <div className="flex items-center gap-3">[m
+                     <MessageSquare size={24} className="text-elan-sage" />[m
+[31m-                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support</h2>[m
+[32m+[m[32m                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support Policy</h2>[m
+                   </div>[m
+                   <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[31m-                    Official support email, phone number, postal address, service hours and response commitments have not been provided. These details must be owner-approved before publication.[m
+[32m+[m[32m                    We want customers to have a clear way to request assistance.[m
+[32m+[m[32m                  </p>[m
+[32m+[m[32m                  <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Customers may contact us regarding:[m
+[32m+[m[32m                  </p>[m
+[32m+[m[32m                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    <li>Product information and availability.</li>[m
+[32m+[m[32m                    <li>Shipping and delivery questions.</li>[m
+[32m+[m[32m                    <li>Return and exchange requests.</li>[m
+[32m+[m[32m                    <li>Refund and cancellation enquiries.</li>[m
+[32m+[m[32m                    <li>Website-related issues.</li>[m
+[32m+[m[32m                  </ul>[m
+[32m+[m[32m                  <p className="mt-5 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Please include your order reference, registered contact details and a clear description of the issue when contacting support.[m
+[32m+[m[32m                  </p>[m
+[32m+[m[32m                  <p className="mt-4 text-sm leading-7 text-elan-muted">[m
+[32m+[m[32m                    Support contact details and operating hours will be published once officially confirmed.[m
+                   </p>[m
+                 </>[m
+               )}[m
+[31m-[m
+[31m-              <div className="mt-7 flex items-start gap-2 border-t border-[#E8E1D7] pt-5">[m
+[31m-                <ShieldCheck[m
+[31m-                  size={17}[m
+[31m-                  className="shrink-0 text-elan-sage"[m
+[31m-                />[m
+[31m-[m
+[31m-                <p className="text-xs leading-6 text-elan-muted">[m
+[31m-                  Policy details are pending[m
+[31m-                  business approval.[m
+[31m-                </p>[m
+[31m-              </div>[m
+             </div>[m
+           </div>[m
+         )}[m

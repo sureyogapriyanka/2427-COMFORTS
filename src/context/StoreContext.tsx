@@ -4,10 +4,14 @@ import React, {
   useContext,
   useState,
   useEffect,
+  useRef,
   ReactNode,
 } from 'react';
 
 import { Product, PRODUCTS } from '../data/catalog';
+import { useAuth } from './AuthContext';
+import { apiRequest } from '../lib/api';
+import { getSizeAvailability } from '../data/sizeInventory';
 
 export interface CartItem {
   product: Product;
@@ -211,6 +215,7 @@ export function StoreProvider({
 }: {
   children: ReactNode;
 }) {
+  const { user, shouldMergeGuestShopping, completeShoppingSync } = useAuth();
   // Empty for new customers; restore only genuine saved items.
   const [cart, setCart] = useState<CartItem[]>(
     loadSavedCart
@@ -232,6 +237,146 @@ export function StoreProvider({
     message: string;
     type: 'success' | 'info';
   } | null>(null);
+  const [syncedUserId, setSyncedUserId] = useState<string | null>(null);
+  const activeAccountId = useRef<string | null>(null);
+  const cartRef = useRef(cart);
+  const wishlistRef = useRef(wishlist);
+  cartRef.current = cart;
+  wishlistRef.current = wishlist;
+
+  useEffect(() => {
+    if (!user) {
+      if (activeAccountId.current) {
+        setCart([]);
+        setWishlist([]);
+      }
+      activeAccountId.current = null;
+      setSyncedUserId(null);
+      return;
+    }
+    if (activeAccountId.current && activeAccountId.current !== user.id) {
+      setCart([]);
+      setWishlist([]);
+    }
+    activeAccountId.current = user.id;
+    let active = true;
+    const syncAccountShopping = async () => {
+      try {
+        const [savedCart, savedWishlist] = await Promise.all([
+          apiRequest<Array<{ catalogId: string; selectedSize: string; selectedColor: string; quantity: number }>>('/cart'),
+          apiRequest<string[]>('/wishlist'),
+        ]);
+        if (!active) return;
+
+        const cartMap = new Map<string, CartItem>();
+        for (const entry of savedCart) {
+          const product = PRODUCTS.find((item) => item.id === entry.catalogId);
+          if (
+            product &&
+            product.sizes.includes(entry.selectedSize) &&
+            product.colors.some((color) => color.name === entry.selectedColor) &&
+            Number.isInteger(entry.quantity) && entry.quantity > 0
+          ) {
+            const key = JSON.stringify([product.id, entry.selectedColor, entry.selectedSize]);
+            cartMap.set(key, {
+              product,
+              quantity: Math.min(entry.quantity, 99),
+              selectedColor: entry.selectedColor,
+              selectedSize: entry.selectedSize,
+            });
+          }
+        }
+        if (shouldMergeGuestShopping) {
+          for (const item of cartRef.current) {
+            const key = JSON.stringify([item.product.id, item.selectedColor, item.selectedSize]);
+            const existing = cartMap.get(key);
+            cartMap.set(key, {
+              ...item,
+              quantity: Math.min(99, (existing?.quantity ?? 0) + item.quantity),
+            });
+          }
+        }
+        const mergedCart = [...cartMap.values()];
+        const mergedWishlist = [...new Set([
+          ...savedWishlist,
+          ...(shouldMergeGuestShopping ? wishlistRef.current : []),
+        ])]
+          .filter((id) => PRODUCTS.some((product) => product.id === id));
+        await Promise.all([
+          apiRequest('/cart', {
+            method: 'PUT',
+            body: JSON.stringify({
+              items: mergedCart.map((item) => ({
+                productId: item.product.id,
+                size: item.selectedSize,
+                color: item.selectedColor,
+                quantity: item.quantity,
+              })),
+            }),
+          }),
+          apiRequest('/wishlist', {
+            method: 'PUT',
+            body: JSON.stringify({ productIds: mergedWishlist }),
+          }),
+        ]);
+        if (!active) return;
+        setCart(mergedCart);
+        setWishlist(mergedWishlist);
+        setSyncedUserId(user.id);
+        completeShoppingSync();
+      } catch (error) {
+        if (active) {
+          setNotification({
+            message: error instanceof Error ? `Account shopping data could not sync: ${error.message}` : 'Account shopping data could not sync.',
+            type: 'info',
+          });
+        }
+      }
+    };
+    void syncAccountShopping();
+    return () => {
+      active = false;
+    };
+  }, [user?.id, shouldMergeGuestShopping]);
+
+  useEffect(() => {
+    if (!user || syncedUserId !== user.id) return;
+    const timeout = window.setTimeout(() => {
+      void apiRequest('/cart', {
+        method: 'PUT',
+        body: JSON.stringify({
+          items: cart.map((item) => ({
+            productId: item.product.id,
+            size: item.selectedSize,
+            color: item.selectedColor,
+            quantity: Math.min(item.quantity, 99),
+          })),
+        }),
+      }).catch((error: unknown) => {
+        setNotification({
+          message: error instanceof Error ? `Cart sync failed: ${error.message}` : 'Cart sync failed.',
+          type: 'info',
+        });
+      });
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [cart, user?.id, syncedUserId]);
+
+  useEffect(() => {
+    if (!user || syncedUserId !== user.id) return;
+    const timeout = window.setTimeout(() => {
+      void apiRequest('/wishlist', {
+        method: 'PUT',
+        body: JSON.stringify({ productIds: wishlist }),
+      }).catch((error: unknown) => {
+        setNotification({
+          message: error instanceof Error ? `Wishlist sync failed: ${error.message}` : 'Wishlist sync failed.',
+          type: 'info',
+        });
+      });
+    }, 350);
+    return () => window.clearTimeout(timeout);
+  }, [wishlist, user?.id, syncedUserId]);
 
   // Save cart whenever it changes.
   useEffect(() => {
@@ -309,54 +454,68 @@ export function StoreProvider({
 
   const addToCart = (
     product: Product,
-    selectedColor =
-      product.colors[0]?.name || 'Standard',
-    selectedSize =
-      product.sizes[1] ||
-      product.sizes[0] ||
-      'M',
+    selectedColor = product.colors[0]?.name || 'Standard',
+    selectedSize = product.sizes[1] || product.sizes[0] || 'M',
     quantity = 1
   ) => {
-    if (!Number.isInteger(quantity) || quantity <= 0) {
+    if (!Number.isSafeInteger(quantity) || quantity <= 0) return;
+
+    if (product.isDemoContent !== false) {
+      setNotification({ message: 'This product is not yet available for purchase.', type: 'info' });
       return;
     }
 
-    setCart((prev) => {
-      const existingIndex = prev.findIndex(
-        (item) =>
+    const availability = getSizeAvailability(product, selectedSize);
+
+    if (availability.status === 'unknown') {
+      setNotification({ message: 'Stock availability is not confirmed for this size.', type: 'info' });
+      return;
+    }
+
+    if (availability.status === 'sold_out') {
+      setNotification({ message: 'This size is currently out of stock.', type: 'info' });
+      return;
+    }
+
+    const existing = cart.find(
+      (item) =>
+        item.product.id === product.id &&
+        item.selectedColor === selectedColor &&
+        item.selectedSize === selectedSize
+    );
+
+    const currentQuantity = existing?.quantity ?? 0;
+
+    if (currentQuantity + quantity > availability.quantity) {
+      setNotification({
+        message: `Only ${availability.quantity} units are available in this size.`,
+        type: 'info',
+      });
+      return;
+    }
+
+    if (existing) {
+      setCart((prev) =>
+        prev.map((item) =>
           item.product.id === product.id &&
           item.selectedColor === selectedColor &&
           item.selectedSize === selectedSize
-      );
-
-      if (existingIndex !== -1) {
-        return prev.map((item, index) =>
-          index === existingIndex
-            ? {
-              ...item,
-              quantity: item.quantity + quantity,
-            }
+            ? { ...item, quantity: currentQuantity + quantity }
             : item
-        );
-      }
-
-      return [
+        )
+      );
+    } else {
+      setCart((prev) => [
         ...prev,
-        {
-          product,
-          quantity,
-          selectedColor,
-          selectedSize,
-        },
-      ];
-    });
+        { product, quantity, selectedColor, selectedSize },
+      ]);
+    }
 
     setNotification({
       message: `Added ${product.name} (${selectedSize} / ${selectedColor}) to your bag`,
       type: 'success',
     });
   };
-
   const removeFromCart = (
     productId: string,
     selectedColor: string,
@@ -403,28 +562,63 @@ export function StoreProvider({
     selectedSize: string,
     delta: number
   ) => {
-    setCart((prev) =>
-      prev
-        .map((item) => {
-          if (
-            item.product.id === productId &&
-            item.selectedColor === selectedColor &&
-            item.selectedSize === selectedSize
-          ) {
-            return {
-              ...item,
-              quantity: item.quantity + delta,
-            };
-          }
+    if (!Number.isSafeInteger(delta) || delta === 0) return;
 
-          return item;
-        })
-        .filter(
-          (item) => item.quantity > 0
+    const item = cart.find(
+      (entry) =>
+        entry.product.id === productId &&
+        entry.selectedColor === selectedColor &&
+        entry.selectedSize === selectedSize
+    );
+
+    if (!item) return;
+
+    const nextQuantity = item.quantity + delta;
+
+    if (nextQuantity <= 0) {
+      setCart((prev) =>
+        prev.filter(
+          (entry) =>
+            !(
+              entry.product.id === productId &&
+              entry.selectedColor === selectedColor &&
+              entry.selectedSize === selectedSize
+            )
         )
+      );
+      return;
+    }
+
+    const availability = getSizeAvailability(item.product, selectedSize);
+
+    if (
+      delta > 0 &&
+      (availability.status === 'unknown' ||
+        availability.status === 'sold_out' ||
+        nextQuantity > availability.quantity)
+    ) {
+      setNotification({
+        message:
+          availability.status === 'unknown'
+            ? 'Stock availability is not confirmed for this size.'
+            : availability.status === 'sold_out'
+              ? 'This size is currently out of stock.'
+              : `Only ${availability.quantity} units are available in this size.`,
+        type: 'info',
+      });
+      return;
+    }
+
+    setCart((prev) =>
+      prev.map((entry) =>
+        entry.product.id === productId &&
+        entry.selectedColor === selectedColor &&
+        entry.selectedSize === selectedSize
+          ? { ...entry, quantity: nextQuantity }
+          : entry
+      )
     );
   };
-
   const toggleWishlist = (productId: string) => {
     const product = PRODUCTS.find(
       (p) => p.id === productId

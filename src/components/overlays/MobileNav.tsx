@@ -1,174 +1,288 @@
-import React, { useState } from 'react';
+
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, ChevronRight, Heart, User, ShoppingBag, ArrowRight } from 'lucide-react';
+
+import {
+  X,
+  ChevronRight,
+  Heart,
+  UserRound,
+  ShoppingBag,
+  Search,
+  ArrowRight,
+} from 'lucide-react';
+
 import { useStore } from '../../context/StoreContext';
 import { Logo } from '../brand/Logo';
-import { MEN_CATEGORIES, WOMEN_CATEGORIES } from '../../data/catalog';
+import { useCatalog } from '../../context/CatalogContext';
+
+const collectionLinks = [
+  { slug: 'new-arrivals', title: 'New Arrivals' },
+  { slug: 'bestsellers', title: 'Bestsellers' },
+  { slug: 'bundles', title: 'Value Bundles' },
+  { slug: 'offers', title: 'Offers' },
+  { slug: 'sale', title: 'Sale' },
+] as const;
 
 export function MobileNav() {
-  const { overlay, closeOverlay, openOverlay, wishlistCount, cartCount } = useStore();
-  const [activeGender, setActiveGender] = useState<'men' | 'women'>('men');
+  const { categories: catalogCategories } = useCatalog();
+  const {
+    overlay,
+    closeOverlay,
+    openOverlay,
+    wishlistCount,
+    cartCount,
+  } = useStore();
 
-  if (overlay !== 'menu') return null;
+  const [activeGender, setActiveGender] =
+    useState<'men' | 'women' | null>(null);
+
+  const isOpen = overlay === 'menu';
+
+  useEffect(() => {
+    if (!isOpen) setActiveGender(null);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const handleEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        closeOverlay();
+      }
+    };
+
+    window.addEventListener('keydown', handleEscape);
+
+    return () => {
+      window.removeEventListener(
+        'keydown',
+        handleEscape
+      );
+    };
+  }, [isOpen, closeOverlay]);
+
+  if (!isOpen) return null;
+
+  const categories = activeGender
+    ? catalogCategories.filter((category) => category.gender === activeGender)
+    : [];
+
+  const switchOverlay = (
+    target: 'search' | 'cart'
+  ) => {
+    openOverlay(target);
+  };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-black/60 backdrop-blur-xs animate-in fade-in duration-200 lg:hidden">
-      <div className="absolute inset-0" onClick={closeOverlay} />
+    <div className="fixed inset-0 z-[100] lg:hidden">
+      {/* Backdrop */}
+      <button
+        type="button"
+        onClick={closeOverlay}
+        aria-label="Close navigation"
+        className="absolute inset-0 h-full w-full bg-black/65 backdrop-blur-sm"
+      />
 
-      <aside className="absolute inset-y-0 left-0 flex max-w-full pr-10">
-        <div className="flex w-screen max-w-sm flex-col bg-[#FAF8F5] shadow-2xl animate-in slide-in-from-left duration-300">
-          {/* Top Bar with Brand Logo and Close Button */}
-          <div className="flex items-center justify-between border-b border-[#E8E1D7] px-6 py-4 bg-white">
-            <Logo size="sm" onClick={closeOverlay} />
+      {/* Mobile Drawer */}
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        className="absolute inset-y-0 left-0 flex w-[min(90vw,400px)] flex-col overflow-hidden bg-elan-ivory shadow-2xl"
+      >
+        {/* Header */}
+        <div className="shrink-0 border-b border-[#E8E1D7] bg-white px-5 py-5">
+          <div className="flex items-center justify-between gap-3">
+            <Logo
+              size="sm"
+              onClick={closeOverlay}
+            />
+
             <button
               type="button"
               onClick={closeOverlay}
-              className="rounded-full p-2 text-[#1F2022] hover:bg-[#FAF8F5] transition-colors"
-              aria-label="Close navigation"
+              aria-label="Close menu"
+              className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F4EFEB] text-elan-ink transition-colors hover:bg-[#E8E1D7]"
             >
-              <X className="h-5 w-5" />
+              <X size={19} />
             </button>
           </div>
 
-          {/* Gender Switcher Tabs */}
-          <div className="grid grid-cols-2 border-b border-[#E8E1D7] bg-[#F4EFEB] p-1.5 m-4 rounded-xl">
+          <p className="mt-3 text-[11px] font-medium tracking-wide text-elan-muted">
+            Everyday essentials. Elevated comfort.
+          </p>
+        </div>
+
+        {/* Search */}
+        <div className="shrink-0 bg-white px-5 pb-4 pt-4">
+          <button
+            type="button"
+            onClick={() => switchOverlay('search')}
+            className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-[#E8E1D7] bg-elan-ivory px-4 text-left text-sm text-elan-muted transition-colors hover:border-[#637666]"
+          >
+            <Search
+              size={18}
+              className="text-elan-sage"
+            />
+            Search products...
+            <ArrowRight
+              size={16}
+              className="ml-auto text-elan-sage"
+            />
+          </button>
+        </div>
+
+        {/* Gender Tabs */}
+        <div className="shrink-0 border-b border-[#E8E1D7] bg-white px-5 pb-4">
+          <div className="grid grid-cols-2 gap-2 rounded-xl bg-[#F2F0EC] p-1">
             <button
               type="button"
               onClick={() => setActiveGender('men')}
-              className={`rounded-lg py-2 text-sm font-semibold transition-all ${
-                activeGender === 'men'
-                  ? 'bg-white text-[#1F2022] shadow-xs'
-                  : 'text-[#6B6F76] hover:text-[#1F2022]'
-              }`}
+              aria-pressed={activeGender === 'men'}
+              className={`min-h-11 rounded-lg px-3 text-xs font-bold uppercase tracking-wider transition-colors ${activeGender === 'men'
+                  ? 'bg-elan-ink text-elan-ivory shadow-sm'
+                  : 'text-elan-muted hover:text-elan-ink'
+                }`}
             >
               Shop Men
             </button>
+
             <button
               type="button"
               onClick={() => setActiveGender('women')}
-              className={`rounded-lg py-2 text-sm font-semibold transition-all ${
-                activeGender === 'women'
-                  ? 'bg-white text-[#1F2022] shadow-xs'
-                  : 'text-[#6B6F76] hover:text-[#1F2022]'
-              }`}
+              aria-pressed={activeGender === 'women'}
+              className={`min-h-11 rounded-lg px-3 text-xs font-bold uppercase tracking-wider transition-colors ${activeGender === 'women'
+                  ? 'bg-elan-ink text-elan-ivory shadow-sm'
+                  : 'text-elan-muted hover:text-elan-ink'
+                }`}
             >
               Shop Women
             </button>
           </div>
+        </div>
 
-          {/* Category List */}
-          <div className="flex-1 overflow-y-auto px-6 py-2 space-y-1">
-            <span className="eyebrow block mb-3 text-[#637666]">
-              {activeGender === 'men' ? "Men's Collections" : "Women's Collections"}
-            </span>
+        {/* Scrollable Content */}
+        <nav className="min-h-0 flex-1 overflow-y-auto px-5 pb-8 pt-5">
+          {activeGender && (
+            <>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+                  {activeGender === 'men'
+                    ? "Men's Collections"
+                    : "Women's Collections"}
+                </h2>
 
-            {(activeGender === 'men' ? MEN_CATEGORIES : WOMEN_CATEGORIES).map((cat) => (
-              <Link
-                key={cat.slug}
-                to={`/category/${cat.slug}`}
-                onClick={closeOverlay}
-                className="flex items-center justify-between rounded-xl p-3 hover:bg-white transition-colors"
-              >
-                <div>
-                  <h4 className="font-display text-lg font-medium text-[#1F2022]">
-                    {cat.title}
-                  </h4>
-                  <p className="text-xs text-[#5E6064]">{cat.tagline}</p>
-                </div>
-                <ChevronRight className="h-4 w-4 text-[#637666]" />
-              </Link>
-            ))}
+                <span className="text-[10px] text-elan-muted">
+                  {categories.length} Categories
+                </span>
+              </div>
 
-            <div className="my-4 border-t border-[#E8E1D7] pt-4 space-y-1">
-              <span className="eyebrow block mb-3 text-[#637666]">Featured Curation</span>
-              <Link
-                to="/category/new-arrivals"
-                onClick={closeOverlay}
-                className="flex items-center justify-between p-3 font-medium text-sm text-[#1F2022] rounded-xl hover:bg-white"
-              >
-                <span>New Arrivals</span>
-                <span className="rounded-full bg-[#637666] text-white px-2 py-0.5 text-[10px]">New</span>
-              </Link>
-              <Link
-                to="/category/bestsellers"
-                onClick={closeOverlay}
-                className="flex items-center justify-between p-3 font-medium text-sm text-[#1F2022] rounded-xl hover:bg-white"
-              >
-                <span>Bestsellers</span>
-                <ChevronRight className="h-4 w-4 text-[#637666]" />
-              </Link>
-              <Link
-                to="/category/bundles"
-                onClick={closeOverlay}
-                className="flex items-center justify-between p-3 font-medium text-sm text-[#1F2022] rounded-xl hover:bg-white"
-              >
-                <span>Multipacks &amp; Bundles</span>
-                <span className="text-xs font-semibold text-[#A85A3C]">Save 20%</span>
-              </Link>
-              <Link
-                to="/category/offers"
-                onClick={closeOverlay}
-                className="flex items-center justify-between p-3 font-medium text-sm text-[#A85A3C] rounded-xl hover:bg-white"
-              >
-                <span>Special Offers</span>
-                <ChevronRight className="h-4 w-4 text-[#A85A3C]" />
-              </Link>
-            </div>
+              <div className="space-y-2">
+                {categories.map((category) => (
+                  <Link
+                    key={category.slug}
+                    to={`/category/${category.slug}`}
+                    onClick={closeOverlay}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-[#E8E1D7] bg-white px-4 py-3.5 transition-colors hover:border-[#637666] hover:bg-[#F2F4EF]"
+                  >
+                    <div className="min-w-0">
+                      <h3 className="font-display text-sm font-semibold text-elan-ink">
+                        {category.title}
+                      </h3>
 
-            <div className="border-t border-[#E8E1D7] pt-4 space-y-1">
-              <Link
-                to="/about"
-                onClick={closeOverlay}
-                className="block p-3 text-sm text-[#5E6064] hover:text-[#1F2022]"
-              >
-                About 2427 Atelier
-              </Link>
-              <Link
-                to="/contact"
-                onClick={closeOverlay}
-                className="block p-3 text-sm text-[#5E6064] hover:text-[#1F2022]"
-              >
-                Customer Support &amp; Size Guide
-              </Link>
-            </div>
+                      {category.tagline && (
+                        <p className="mt-1 line-clamp-2 text-[11px] leading-4 text-elan-muted">
+                          {category.tagline}
+                        </p>
+                      )}
+                    </div>
+
+                    <ChevronRight
+                      size={17}
+                      className="shrink-0 text-elan-sage transition-transform group-hover:translate-x-1"
+                    />
+                  </Link>
+                ))}
+              </div>
+
+              <div className="mt-4 space-y-2 border-t border-[#E8E1D7] pt-4">
+                {collectionLinks.map((collection) => (
+                  <Link
+                    key={collection.slug}
+                    to={`/category/${collection.slug}?gender=${activeGender}`}
+                    onClick={closeOverlay}
+                    aria-label={`${collection.title} for ${activeGender}`}
+                    className="group flex items-center justify-between gap-3 rounded-xl border border-[#E8E1D7] bg-white px-4 py-3.5 transition-colors hover:border-[#637666] hover:bg-[#F2F4EF]"
+                  >
+                    <h3 className="font-display text-sm font-semibold text-elan-ink">
+                      {collection.title}
+                    </h3>
+                    <ChevronRight
+                      size={17}
+                      className="shrink-0 text-elan-sage transition-transform group-hover:translate-x-1"
+                    />
+                  </Link>
+                ))}
+              </div>
+            </>
+          )}
+
+          {/* Information */}
+          <div className="mt-7 border-t border-[#E8E1D7] pt-5">
+            <Link
+              to="/about"
+              onClick={closeOverlay}
+              className="block rounded-lg px-3 py-3 text-xs font-medium text-elan-muted hover:bg-white hover:text-elan-ink"
+            >
+              About 2427 ÉLAN
+            </Link>
+
+            <Link
+              to="/contact"
+              onClick={closeOverlay}
+              className="block rounded-lg px-3 py-3 text-xs font-medium text-elan-muted hover:bg-white hover:text-elan-ink"
+            >
+              Help & Customer Care
+            </Link>
           </div>
+        </nav>
 
-          {/* Bottom Utility Bar */}
-          <div className="border-t border-[#E8E1D7] bg-white p-4">
-            <div className="grid grid-cols-3 gap-2 text-center text-xs">
-              <button
-                type="button"
-                onClick={() => {
-                  closeOverlay();
-                  openOverlay('auth');
-                }}
-                className="flex flex-col items-center gap-1 rounded-lg p-2 text-[#1F2022] hover:bg-[#FAF8F5]"
-              >
-                <User className="h-4 w-4" />
-                <span>Account</span>
-              </button>
+        {/* Bottom Utility Bar */}
+        <div className="shrink-0 border-t border-[#E8E1D7] bg-white px-4 py-4">
+          <div className="grid grid-cols-3 gap-2">
+            <Link
+              to="/account"
+              onClick={closeOverlay}
+              className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl bg-elan-ivory px-2 text-elan-ink hover:bg-[#F2F4EF]"
+            >
+              <UserRound size={19} />
+              <span className="text-[11px] font-semibold">
+                Account
+              </span>
+            </Link>
 
-              <Link
-                to="/wishlist"
-                onClick={closeOverlay}
-                className="flex flex-col items-center gap-1 rounded-lg p-2 text-[#1F2022] hover:bg-[#FAF8F5]"
-              >
-                <Heart className="h-4 w-4" />
-                <span>Saved ({wishlistCount})</span>
-              </Link>
+            <Link
+              to="/wishlist"
+              onClick={closeOverlay}
+              className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl bg-elan-ivory px-2 text-elan-ink hover:bg-[#F2F4EF]"
+            >
+              <Heart size={19} />
+              <span className="text-[11px] font-semibold">
+                Saved ({wishlistCount})
+              </span>
+            </Link>
 
-              <button
-                type="button"
-                onClick={() => {
-                  closeOverlay();
-                  openOverlay('cart');
-                }}
-                className="flex flex-col items-center gap-1 rounded-lg p-2 text-[#1F2022] hover:bg-[#FAF8F5]"
-              >
-                <ShoppingBag className="h-4 w-4" />
-                <span>Bag ({cartCount})</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={() => switchOverlay('cart')}
+              className="flex min-h-14 flex-col items-center justify-center gap-1.5 rounded-xl bg-elan-ivory px-2 text-elan-ink hover:bg-[#F2F4EF]"
+            >
+              <ShoppingBag size={19} />
+              <span className="text-[11px] font-semibold">
+                Bag ({cartCount})
+              </span>
+            </button>
           </div>
         </div>
       </aside>

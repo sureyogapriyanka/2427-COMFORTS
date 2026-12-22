@@ -1,309 +1,594 @@
-import React, { useState } from 'react';
-import { Mail, Phone, Clock, MessageSquare, ChevronDown, CheckCircle2, ShieldCheck, Ruler } from 'lucide-react';
+
+import {
+  useEffect,
+  useState,
+  type FormEvent,
+} from 'react';
+
+import { useLocation } from 'react-router-dom';
+
+import {
+  Mail,
+  MessageSquare,
+  ChevronDown,
+  CheckCircle2,
+  ShieldCheck,
+  Ruler,
+  Truck,
+  RotateCcw,
+  CreditCard,
+  FileText,
+  LockKeyhole,
+  ArrowRight,
+  Info,
+} from 'lucide-react';
+
 import { Container } from '../components/ui/Container';
-import { Button } from '../components/ui/Button';
+import { apiRequest } from '../lib/api';
+
+type Tab =
+  | 'contact'
+  | 'size-guide'
+  | 'faq'
+  | 'policies';
+
+type PolicyId =
+  | 'shipping-policy'
+  | 'returns'
+  | 'exchanges'
+  | 'refunds'
+  | 'cancellations'
+  | 'privacy'
+  | 'terms'
+  | 'support';
+
+type ContactDetails = {
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+};
+
+const initialContact: ContactDetails = {
+  name: '',
+  email: '',
+  topic: 'Sizing & Fit',
+  message: '',
+};
 
 const FAQS = [
   {
-    q: 'How does the 30-Day First Pair Comfort Guarantee work?',
-    a: 'Purchase your first pair of 2427 innerwear or bralette. Wear it, wash it, and test it for 30 days. If you are not thoroughly enamored with the fit and botanical softness, keep it and we will exchange the size or issue a full refund without returning the piece.',
+    question: 'How do I choose the correct size?',
+    answer:
+      'Use the size guide on this page as a general reference. Exact measurements may vary by product. Confirm the product-specific size chart before ordering.',
   },
   {
-    q: 'How do I care for Austrian MicroModal Air™ and Supima garments?',
-    a: 'Machine wash on a gentle cold cycle (30°C max) using mild detergent. For longevity, dry flat in the shade or tumble dry on low heat. Avoid fabric softeners or chlorine bleach, as botanical fibers are naturally soft and need no chemical coating.',
+    question: 'How should I care for my garments?',
+    answer:
+      'Always follow the care label attached to your garment. Gentle washing and avoiding excessive heat may help preserve fabric quality.',
   },
   {
-    q: 'What are your pan-India shipping timelines and packaging?',
-    a: 'Orders are dispatched within 24 hours from our Mumbai atelier. Delivery takes 2–4 business days across metro cities (Delhi NCR, Bengaluru, Mumbai, Chennai, Hyderabad, Kolkata) and 4–6 days for regional destinations. All orders are packed in discreet, recyclable boxes.',
+    question: 'How can I check delivery availability?',
+    answer:
+      'Delivery availability, charges and estimated timelines are not yet confirmed.',
   },
   {
-    q: 'What is the difference between Trunks, Briefs, and Boxers?',
-    a: 'Trunks feature a close mid-thigh fit engineered to avoid ride-up under modern trousers. Briefs offer zero thigh coverage with high leg mobility and athletic support. Boxers offer a traditional relaxed woven rise tailored with a flat front.',
+    question: 'Can I return or exchange innerwear?',
+    answer:
+      'Returns and exchanges depend on the store’s confirmed policy and hygiene requirements. No specific return terms have been established.',
+  },
+  {
+    question: 'Can I pay online?',
+    answer:
+      'Online payments are currently unavailable.',
   },
 ];
 
+const MEN_SIZES = [
+  ['S', '28–30', '71–76'],
+  ['M', '31–33', '79–84'],
+  ['L', '34–36', '86–91'],
+  ['XL', '37–39', '94–99'],
+  ['XXL', '40–43', '102–109'],
+];
+
+const WOMEN_SIZES = [
+  ['XS', '28–30', '71–76'],
+  ['S', '30–32', '76–81'],
+  ['M', '32–34', '81–86'],
+  ['L', '34–36', '86–91'],
+  ['XL', '36–38', '91–97'],
+];
+
+const POLICY_IDS: PolicyId[] = [
+  'shipping-policy',
+  'returns',
+  'exchanges',
+  'refunds',
+  'cancellations',
+  'privacy',
+  'terms',
+  'support',
+];
+
+function isPolicyId(value: string): value is PolicyId {
+  return POLICY_IDS.includes(value as PolicyId);
+}
+
 export function ContactPage() {
-  const [activeTab, setActiveTab] = useState<'contact' | 'size-guide' | 'faq'>('contact');
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-  const [submitted, setSubmitted] = useState(false);
+  const location = useLocation();
+
+  const [activeTab, setActiveTab] =
+    useState<Tab>('contact');
+
+  const [openFaq, setOpenFaq] =
+    useState<number | null>(0);
+
+  const [details, setDetails] =
+    useState<ContactDetails>(initialContact);
+
+  const [formMessage, setFormMessage] =
+    useState('');
+  const [formStatus, setFormStatus] =
+    useState<'success' | 'error' | ''>('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [activePolicy, setActivePolicy] =
+    useState<PolicyId>('shipping-policy');
+
+  useEffect(() => {
+    if (location.pathname === '/contact') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
+    const hash = location.hash.replace(/^#/, '');
+
+    if (isPolicyId(hash)) {
+      setActiveTab('policies');
+      setActivePolicy(hash);
+    } else if (hash === 'size-guide') {
+      setActiveTab('size-guide');
+    } else if (hash === 'faq') {
+      setActiveTab('faq');
+    } else if (hash === 'contact') {
+      setActiveTab('contact');
+    }
+  }, [location.hash, location.pathname]);
+
+  const updateField = (
+    field: keyof ContactDetails,
+    value: string
+  ) => {
+    setDetails((previous) => ({
+      ...previous,
+      [field]: value,
+    }));
+
+    setFormMessage('');
+    setFormStatus('');
+  };
+
+  const handleSubmit = async (
+    event: FormEvent<HTMLFormElement>
+  ) => {
+    event.preventDefault();
+
+    if (
+      details.name.trim().length < 2 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(
+        details.email.trim()
+      ) ||
+      details.message.trim().length < 10
+    ) {
+      setFormMessage(
+        'Please enter your name, a valid email, and a message of at least 10 characters.'
+      );
+      setFormStatus('error');
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await apiRequest('/contact', {
+        method: 'POST',
+        body: JSON.stringify(details),
+      });
+      setFormMessage('Your inquiry was saved for review. It has not been emailed, and no response timeline is provided.');
+      setFormStatus('success');
+      setDetails(initialContact);
+    } catch (error) {
+      setFormMessage(error instanceof Error
+        ? `Your inquiry was not saved: ${error.message}`
+        : 'Your inquiry was not saved. Please try again later.');
+      setFormStatus('error');
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const tabs: { id: Tab; label: string }[] = [
+    { id: 'contact', label: 'Contact Us' },
+    { id: 'size-guide', label: 'Size Guide' },
+    { id: 'faq', label: 'FAQs' },
+    { id: 'policies', label: 'Policies' },
+  ];
+
+  const inputClass =
+    'min-h-12 w-full rounded-xl border border-[#E8E1D7] bg-elan-ivory px-4 text-sm text-elan-ink outline-none focus:border-elan-sage';
 
   return (
-    <div className="py-12 sm:py-20 bg-[#FAF8F5] min-h-screen">
+    <div className="min-h-screen bg-elan-ivory py-10 sm:py-16">
       <Container>
-        <div className="max-w-2xl mx-auto text-center mb-12">
-          <span className="eyebrow text-[#637666]">Client Concierge</span>
-          <h1 className="font-display text-4xl sm:text-5xl font-medium text-[#1F2022] mt-2">
-            How May We Assist You?
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-[#5E6064]">
-            Personalized sizing consultations, order inquiries, and material questions.
+        {/* Header */}
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-elan-sage">
+            2427 ÉLAN
           </p>
 
-          {/* Navigation Tabs */}
-          <div className="mt-8 inline-flex rounded-full border border-[#E8E1D7] bg-white p-1 shadow-2xs">
-            <button
-              type="button"
-              onClick={() => setActiveTab('contact')}
-              className={`rounded-full px-5 py-2 text-xs font-semibold transition-all ${
-                activeTab === 'contact'
-                  ? 'bg-[#1F2022] text-white shadow-xs'
-                  : 'text-[#6B6F76] hover:text-[#1F2022]'
-              }`}
-            >
-              Get in Touch
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('size-guide')}
-              className={`rounded-full px-5 py-2 text-xs font-semibold transition-all ${
-                activeTab === 'size-guide'
-                  ? 'bg-[#1F2022] text-white shadow-xs'
-                  : 'text-[#6B6F76] hover:text-[#1F2022]'
-              }`}
-            >
-              Interactive Size Guide
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveTab('faq')}
-              className={`rounded-full px-5 py-2 text-xs font-semibold transition-all ${
-                activeTab === 'faq'
-                  ? 'bg-[#1F2022] text-white shadow-xs'
-                  : 'text-[#6B6F76] hover:text-[#1F2022]'
-              }`}
-            >
-              Frequently Asked Questions
-            </button>
+          <h1 className="mt-3 font-display text-3xl font-medium text-elan-ink sm:text-5xl">
+            How Can We Help?
+          </h1>
+
+          <p className="mt-4 text-sm leading-7 text-elan-muted">
+            Explore sizing guidance, frequently asked
+            questions, customer support information,
+            and store policies.
+          </p>
+        </div>
+
+        {/* Tabs */}
+        <div className="mb-9 overflow-x-auto">
+          <div className="mx-auto flex w-max min-w-full justify-center gap-2 rounded-2xl border border-[#E8E1D7] bg-white p-2 sm:min-w-0">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveTab(tab.id)}
+                aria-pressed={activeTab === tab.id}
+                className={`min-h-11 whitespace-nowrap rounded-xl px-4 text-xs font-semibold transition-colors sm:px-6 ${activeTab === tab.id
+                    ? 'bg-elan-ink text-elan-ivory'
+                    : 'text-elan-muted hover:bg-elan-ivory hover:text-elan-ink'
+                  }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Tab 1: Contact Form & Info */}
+        {/* Contact */}
         {activeTab === 'contact' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-            <div className="lg:col-span-5 rounded-3xl bg-[#1F2022] p-8 text-white shadow-xl flex flex-col justify-between">
+          <div className="grid gap-7 lg:grid-cols-12">
+            {/* Contact Info */}
+            <div className="flex flex-col justify-between rounded-3xl bg-elan-ink p-7 text-elan-ivory sm:p-9 lg:col-span-5">
               <div>
-                <span className="text-[10px] uppercase font-bold tracking-widest text-[#D9CBB7]">
-                  Dedicated Concierge
-                </span>
-                <h3 className="font-display text-3xl font-medium mt-2">Direct Contact</h3>
-                <p className="mt-3 text-xs sm:text-sm text-[#FAF8F5]/75 leading-relaxed font-light">
-                  Our innerwear fit specialists are available 6 days a week to provide tailored sizing recommendations.
+                <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-elan-gold">
+                  Customer Care
                 </p>
 
-                <div className="mt-8 space-y-4 text-xs text-[#FAF8F5]/85">
-                  <div className="flex items-center gap-3">
-                    <Mail className="h-5 w-5 text-[#637666]" />
+                <h2 className="mt-3 font-display text-3xl font-medium">
+                  We're Here to Help
+                </h2>
+
+                <p className="mt-4 text-sm leading-7 text-elan-inverse-muted">
+                  Need help choosing a product,
+                  understanding sizes or learning
+                  about our collections?
+                </p>
+
+                <div className="mt-8 space-y-6">
+                  <div className="flex items-start gap-3">
+                    <Mail
+                      size={21}
+                      className="shrink-0 text-elan-gold"
+                    />
+
                     <div>
-                      <span className="block text-[10px] uppercase text-[#FAF8F5]/50 font-bold">Email Concierge</span>
-                      <span>concierge@2427atelier.com</span>
+                      <p className="text-sm font-semibold">
+                        Email Support
+                      </p>
+
+                      <p className="mt-1 text-xs leading-6 text-elan-inverse-muted">
+                        Official support email will
+                        be added after verification.
+                      </p>
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3">
-                    <Phone className="h-5 w-5 text-[#637666]" />
-                    <div>
-                      <span className="block text-[10px] uppercase text-[#FAF8F5]/50 font-bold">Client Hotline / WhatsApp</span>
-                      <span>+91 (0) 80 4924 2427</span>
-                    </div>
-                  </div>
+                  <div className="flex items-start gap-3">
+                    <MessageSquare
+                      size={21}
+                      className="shrink-0 text-elan-gold"
+                    />
 
-                  <div className="flex items-center gap-3">
-                    <Clock className="h-5 w-5 text-[#637666]" />
                     <div>
-                      <span className="block text-[10px] uppercase text-[#FAF8F5]/50 font-bold">Operating Hours</span>
-                      <span>Monday – Saturday: 9:00 AM – 8:00 PM IST</span>
+                      <p className="text-sm font-semibold">
+                        Product Inquiries
+                      </p>
+
+                      <p className="mt-1 text-xs leading-6 text-elan-inverse-muted">
+                        Contact details and customer
+                        support hours will be published
+                        once confirmed.
+                      </p>
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/10 text-xs text-[#FAF8F5]/60 flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#637666]" />
-                <span>Confidential, discreet communication assured</span>
+              <div className="mt-10 flex items-start gap-2 border-t border-white/15 pt-5">
+                <ShieldCheck
+                  size={17}
+                  className="shrink-0 text-elan-gold"
+                />
+
+                <p className="text-xs leading-6 text-elan-inverse-muted">
+                  Please do not include sensitive personal information in your message.
+                </p>
               </div>
             </div>
 
-            <div className="lg:col-span-7 rounded-3xl bg-white p-8 sm:p-10 border border-[#E8E1D7] shadow-xs">
-              <h3 className="font-display text-2xl font-medium text-[#1F2022]">Send a Message</h3>
-              <p className="text-xs text-[#5E6064] mt-1">
-                We typically respond within 2 to 4 business hours.
+            {/* Contact Form */}
+            <div className="rounded-3xl border border-[#E8E1D7] bg-white p-6 sm:p-9 lg:col-span-7">
+              <h2 className="font-display text-2xl font-medium text-elan-ink">
+                Send an Inquiry
+              </h2>
+
+              <p className="mt-2 text-xs leading-6 text-elan-muted">
+                Inquiries are stored for review. They are not emailed
+                or routed to a support team.
               </p>
 
-              {submitted ? (
-                <div className="mt-8 rounded-2xl bg-[#637666]/10 p-8 text-center border border-[#637666]/20">
-                  <CheckCircle2 className="mx-auto h-10 w-10 text-[#637666] mb-3" />
-                  <h4 className="font-display text-2xl font-medium text-[#1F2022]">
-                    Message Dispatched Successfully
-                  </h4>
-                  <p className="mt-2 text-xs text-[#5E6064]">
-                    Thank you. A 2427 fit consultant has been assigned to your inquiry and will follow up promptly.
-                  </p>
-                </div>
-              ) : (
-                <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    setSubmitted(true);
-                  }}
-                  className="mt-6 space-y-4 text-xs"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block font-medium text-[#1F2022] mb-1">Your Name</label>
-                      <input
-                        type="text"
-                        required
-                        placeholder="Vikram Sengupta"
-                        className="w-full rounded-xl border border-[#E8E1D7] p-3 text-xs outline-hidden focus:border-[#637666]"
-                      />
-                    </div>
-                    <div>
-                      <label className="block font-medium text-[#1F2022] mb-1">Email Address</label>
-                      <input
-                        type="email"
-                        required
-                        placeholder="vikram@domain.com"
-                        className="w-full rounded-xl border border-[#E8E1D7] p-3 text-xs outline-hidden focus:border-[#637666]"
-                      />
-                    </div>
-                  </div>
-
+              <form
+                onSubmit={handleSubmit}
+                className="mt-7 space-y-5"
+              >
+                <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <label className="block font-medium text-[#1F2022] mb-1">Topic</label>
-                    <select className="w-full rounded-xl border border-[#E8E1D7] p-3 text-xs outline-hidden focus:border-[#637666] bg-white">
-                      <option>Sizing &amp; Fit Recommendation</option>
-                      <option>Order &amp; Delivery Tracking</option>
-                      <option>First Pair Guarantee Inquiry</option>
-                      <option>Fabric &amp; Care Guidance</option>
-                      <option>Wholesale &amp; Gifting</option>
-                    </select>
-                  </div>
+                    <label
+                      htmlFor="contact-name"
+                      className="mb-2 block text-xs font-semibold text-elan-ink"
+                    >
+                      Your Name *
+                    </label>
 
-                  <div>
-                    <label className="block font-medium text-[#1F2022] mb-1">Your Inquiry</label>
-                    <textarea
-                      rows={4}
+                    <input
+                      id="contact-name"
+                      type="text"
+                      autoComplete="name"
                       required
-                      placeholder="Please share details regarding your inquiry or sizing requirements..."
-                      className="w-full rounded-xl border border-[#E8E1D7] p-3 text-xs outline-hidden focus:border-[#637666]"
+                      value={details.name}
+                      onChange={(event) =>
+                        updateField(
+                          'name',
+                          event.target.value
+                        )
+                      }
+                      placeholder="Full name"
+                      className={inputClass}
                     />
                   </div>
 
-                  <Button type="submit" variant="primary" className="w-full py-3">
-                    Submit Inquiry
-                  </Button>
-                </form>
-              )}
+                  <div>
+                    <label
+                      htmlFor="contact-email"
+                      className="mb-2 block text-xs font-semibold text-elan-ink"
+                    >
+                      Email Address *
+                    </label>
+
+                    <input
+                      id="contact-email"
+                      type="email"
+                      autoComplete="email"
+                      required
+                      value={details.email}
+                      onChange={(event) =>
+                        updateField(
+                          'email',
+                          event.target.value
+                        )
+                      }
+                      placeholder="you@example.com"
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-topic"
+                    className="mb-2 block text-xs font-semibold text-elan-ink"
+                  >
+                    Topic
+                  </label>
+
+                  <select
+                    id="contact-topic"
+                    value={details.topic}
+                    onChange={(event) =>
+                      updateField(
+                        'topic',
+                        event.target.value
+                      )
+                    }
+                    className={inputClass}
+                  >
+                    <option>Sizing & Fit</option>
+                    <option>Product Information</option>
+                    <option>Shipping Information</option>
+                    <option>Returns & Exchanges</option>
+                    <option>General Inquiry</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="contact-message"
+                    className="mb-2 block text-xs font-semibold text-elan-ink"
+                  >
+                    Your Message *
+                  </label>
+
+                  <textarea
+                    id="contact-message"
+                    rows={5}
+                    required
+                    minLength={10}
+                    value={details.message}
+                    onChange={(event) =>
+                      updateField(
+                        'message',
+                        event.target.value
+                      )
+                    }
+                    placeholder="Tell us how we can help..."
+                    className="w-full rounded-xl border border-[#E8E1D7] bg-elan-ivory px-4 py-3 text-sm outline-none focus:border-elan-sage"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-elan-ink px-5 text-sm font-semibold text-elan-ivory transition-colors hover:bg-elan-ink-hover disabled:cursor-wait disabled:opacity-60"
+                >
+                  {isSubmitting ? 'Saving inquiry…' : 'Send Inquiry'}
+                  <ArrowRight size={17} />
+                </button>
+
+                {formMessage && (
+                  <div
+                    role={formStatus === 'error' ? 'alert' : 'status'}
+                    className={`flex items-start gap-2 rounded-xl border p-4 ${formStatus === 'error' ? 'border-red-200 bg-red-50' : 'border-[#CBD8CA] bg-[#F2F4EF]'}`}
+                  >
+                    <Info
+                      size={18}
+                      className="mt-0.5 shrink-0 text-elan-sage"
+                    />
+
+                    <p className={`text-xs leading-6 ${formStatus === 'error' ? 'text-red-800' : 'text-elan-sage'}`}>
+                      {formMessage}
+                    </p>
+                  </div>
+                )}
+              </form>
             </div>
           </div>
         )}
 
-        {/* Tab 2: Size Guide */}
+        {/* Size Guide */}
         {activeTab === 'size-guide' && (
-          <div className="space-y-10">
-            {/* Men's Size Guide */}
-            <div className="rounded-3xl bg-white p-8 border border-[#E8E1D7] shadow-xs">
-              <div className="flex items-center gap-2 mb-4">
-                <Ruler className="h-5 w-5 text-[#637666]" />
-                <h3 className="font-display text-2xl font-medium text-[#1F2022]">
-                  Men's Underwear &amp; Boxers Sizing (Inches &bull; cm)
-                </h3>
+          <div className="space-y-7">
+            <div className="rounded-2xl border border-[#CBD8CA] bg-[#F2F4EF] p-5">
+              <div className="flex items-start gap-3">
+                <Info
+                  size={20}
+                  className="shrink-0 text-elan-sage"
+                />
+
+                <p className="text-xs leading-6 text-elan-sage">
+                  These measurements are illustrative
+                  sizing references, not verified
+                  2427 ÉLAN product specifications.
+                  Always check the actual product
+                  measurements before purchasing.
+                </p>
               </div>
+            </div>
+
+            {/* Men's Sizes */}
+            <div className="rounded-3xl border border-[#E8E1D7] bg-white p-6 sm:p-8">
+              <div className="mb-5 flex items-center gap-3">
+                <Ruler
+                  size={22}
+                  className="text-elan-sage"
+                />
+
+                <h2 className="font-display text-xl font-medium text-elan-ink sm:text-2xl">
+                  Men's Underwear & Boxers
+                </h2>
+              </div>
+
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left text-[#1F2022]">
-                  <thead className="bg-[#FAF8F5] border-b border-[#E8E1D7] font-numeral text-[11px] uppercase tracking-wider text-[#637666]">
+                <table className="w-full min-w-[420px] text-left text-xs">
+                  <thead className="bg-elan-ivory text-elan-sage">
                     <tr>
-                      <th className="p-3">Size Tag</th>
-                      <th className="p-3">Waist (Inches)</th>
-                      <th className="p-3">Waist (cm)</th>
-                      <th className="p-3">Standard Trouser Fit</th>
+                      <th className="p-4">Size</th>
+                      <th className="p-4">
+                        Waist (inches)
+                      </th>
+                      <th className="p-4">
+                        Waist (cm)
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E1D7] font-numeral">
-                    <tr>
-                      <td className="p-3 font-bold">Small (S)</td>
-                      <td className="p-3">28" – 30"</td>
-                      <td className="p-3">71 – 76 cm</td>
-                      <td className="p-3 font-sans">Slim / Athletic 28-30</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">Medium (M)</td>
-                      <td className="p-3">31" – 33"</td>
-                      <td className="p-3">78 – 84 cm</td>
-                      <td className="p-3 font-sans">Most Common 32</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">Large (L)</td>
-                      <td className="p-3">34" – 36"</td>
-                      <td className="p-3">86 – 91 cm</td>
-                      <td className="p-3 font-sans">Regular 34-36</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">X-Large (XL)</td>
-                      <td className="p-3">37" – 39"</td>
-                      <td className="p-3">94 – 99 cm</td>
-                      <td className="p-3 font-sans">Relaxed 38</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">XX-Large (XXL)</td>
-                      <td className="p-3">40" – 43"</td>
-                      <td className="p-3">101 – 109 cm</td>
-                      <td className="p-3 font-sans">Comfort 40-42</td>
-                    </tr>
+
+                  <tbody>
+                    {MEN_SIZES.map((size) => (
+                      <tr
+                        key={size[0]}
+                        className="border-t border-[#E8E1D7]"
+                      >
+                        <td className="p-4 font-semibold">
+                          {size[0]}
+                        </td>
+                        <td className="p-4">
+                          {size[1]}
+                        </td>
+                        <td className="p-4">
+                          {size[2]}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Women's Size Guide */}
-            <div className="rounded-3xl bg-white p-8 border border-[#E8E1D7] shadow-xs">
-              <div className="flex items-center gap-2 mb-4">
-                <Ruler className="h-5 w-5 text-[#637666]" />
-                <h3 className="font-display text-2xl font-medium text-[#1F2022]">
-                  Women's Wire-Free Bras &amp; Bralettes Sizing
-                </h3>
+            {/* Women's Sizes */}
+            <div className="rounded-3xl border border-[#E8E1D7] bg-white p-6 sm:p-8">
+              <div className="mb-5 flex items-center gap-3">
+                <Ruler
+                  size={22}
+                  className="text-elan-sage"
+                />
+
+                <h2 className="font-display text-xl font-medium text-elan-ink sm:text-2xl">
+                  Women's General Size Reference
+                </h2>
               </div>
+
               <div className="overflow-x-auto">
-                <table className="w-full text-xs text-left text-[#1F2022]">
-                  <thead className="bg-[#FAF8F5] border-b border-[#E8E1D7] font-numeral text-[11px] uppercase tracking-wider text-[#637666]">
+                <table className="w-full min-w-[420px] text-left text-xs">
+                  <thead className="bg-elan-ivory text-elan-sage">
                     <tr>
-                      <th className="p-3">Size Tag</th>
-                      <th className="p-3">Underbust Band</th>
-                      <th className="p-3">Traditional Cup Equivalent</th>
-                      <th className="p-3">Recommended For</th>
+                      <th className="p-4">Size</th>
+                      <th className="p-4">
+                        Reference (inches)
+                      </th>
+                      <th className="p-4">
+                        Reference (cm)
+                      </th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E8E1D7] font-numeral">
-                    <tr>
-                      <td className="p-3 font-bold">XS</td>
-                      <td className="p-3">28" – 30"</td>
-                      <td className="p-3">30A, 30B, 32A</td>
-                      <td className="p-3 font-sans">Petite frame contour</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">S</td>
-                      <td className="p-3">31" – 32"</td>
-                      <td className="p-3">32B, 32C, 34A</td>
-                      <td className="p-3 font-sans">Standard Small</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">M</td>
-                      <td className="p-3">33" – 34"</td>
-                      <td className="p-3">34B, 34C, 36A, 36B</td>
-                      <td className="p-3 font-sans">Most Popular Fit</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">L</td>
-                      <td className="p-3">35" – 36"</td>
-                      <td className="p-3">36C, 36D, 38B</td>
-                      <td className="p-3 font-sans">Fuller coverage &amp; hold</td>
-                    </tr>
-                    <tr>
-                      <td className="p-3 font-bold">XL</td>
-                      <td className="p-3">37" – 39"</td>
-                      <td className="p-3">38C, 38D, 40B, 40C</td>
-                      <td className="p-3 font-sans">Enhanced wide-band ease</td>
-                    </tr>
+
+                  <tbody>
+                    {WOMEN_SIZES.map((size) => (
+                      <tr
+                        key={size[0]}
+                        className="border-t border-[#E8E1D7]"
+                      >
+                        <td className="p-4 font-semibold">
+                          {size[0]}
+                        </td>
+                        <td className="p-4">
+                          {size[1]}
+                        </td>
+                        <td className="p-4">
+                          {size[2]}
+                        </td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
               </div>
@@ -311,35 +596,338 @@ export function ContactPage() {
           </div>
         )}
 
-        {/* Tab 3: FAQ */}
+        {/* FAQ */}
         {activeTab === 'faq' && (
-          <div className="max-w-3xl mx-auto space-y-4">
-            {FAQS.map((faq, idx) => (
+          <div className="mx-auto max-w-3xl space-y-4">
+            {FAQS.map((faq, index) => (
               <div
-                key={idx}
-                className="rounded-2xl bg-white border border-[#E8E1D7] p-6 shadow-xs"
+                key={faq.question}
+                className="rounded-2xl border border-[#E8E1D7] bg-white p-5 sm:p-6"
               >
                 <button
                   type="button"
-                  onClick={() => setOpenFaq(openFaq === idx ? null : idx)}
-                  className="w-full flex items-center justify-between text-left font-display text-lg sm:text-xl font-medium text-[#1F2022]"
+                  onClick={() =>
+                    setOpenFaq(
+                      openFaq === index
+                        ? null
+                        : index
+                    )
+                  }
+                  aria-expanded={openFaq === index}
+                  className="flex w-full items-center justify-between gap-4 text-left"
                 >
-                  <span>{faq.q}</span>
+                  <span className="font-display text-base font-medium text-elan-ink sm:text-lg">
+                    {faq.question}
+                  </span>
+
                   <ChevronDown
-                    className={`h-5 w-5 text-[#637666] transition-transform duration-200 ${
-                      openFaq === idx ? 'rotate-180' : ''
-                    }`}
+                    size={19}
+                    className={`shrink-0 text-elan-sage transition-transform ${openFaq === index
+                        ? 'rotate-180'
+                        : ''
+                      }`}
                   />
                 </button>
-                {openFaq === idx && (
-                  <p className="mt-3 text-xs sm:text-sm text-[#5E6064] leading-relaxed border-t border-[#E8E1D7] pt-3">
-                    {faq.a}
+
+                {openFaq === index && (
+                  <p className="mt-4 border-t border-[#E8E1D7] pt-4 text-sm leading-7 text-elan-muted">
+                    {faq.answer}
                   </p>
                 )}
               </div>
             ))}
           </div>
         )}
+
+        {/* Policies */}
+        {activeTab === 'policies' && (
+          <div className="mx-auto max-w-4xl">
+            <div className="mb-6 flex flex-wrap gap-2">
+              {[
+                {
+                  id: 'shipping-policy' as const,
+                  label: 'Shipping',
+                },
+                {
+                  id: 'returns' as const,
+                  label: 'Returns',
+                },
+                {
+                  id: 'exchanges' as const,
+                  label: 'Exchanges',
+                },
+                {
+                  id: 'refunds' as const,
+                  label: 'Refunds',
+                },
+                {
+                  id: 'cancellations' as const,
+                  label: 'Cancellations',
+                },
+                {
+                  id: 'privacy' as const,
+                  label: 'Privacy',
+                },
+                {
+                  id: 'terms' as const,
+                  label: 'Terms',
+                },
+                {
+                  id: 'support' as const,
+                  label: 'Support',
+                },
+              ].map((policy) => (
+                <button
+                  key={policy.id}
+                  type="button"
+                  onClick={() =>
+                    setActivePolicy(policy.id)
+                  }
+                  className={`rounded-xl px-4 py-2.5 text-xs font-semibold ${activePolicy === policy.id
+                      ? 'bg-elan-ink text-elan-ivory'
+                      : 'border border-[#E8E1D7] bg-white text-elan-sage'
+                    }`}
+                >
+                  {policy.label}
+                </button>
+              ))}
+            </div>
+
+            <div
+              id={activePolicy}
+              className="rounded-3xl border border-[#E8E1D7] bg-white p-6 sm:p-9"
+            >
+              {activePolicy === 'shipping-policy' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <Truck
+                      size={24}
+                      className="text-elan-sage"
+                    />
+
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">
+                      Shipping Policy
+                    </h2>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Shipping across India is planned for future live operations, subject to courier availability at the delivery address. Shipping, order processing and delivery are not currently available through this website.
+                  </p>
+
+                  <ul className="mt-5 space-y-3 text-sm leading-7 text-elan-muted">
+                    <li><strong className="font-semibold text-elan-ink">Order processing:</strong> If live ordering becomes available, orders are intended to be processed after successful payment confirmation.</li>
+                    <li><strong className="font-semibold text-elan-ink">Delivery timelines:</strong> Estimates may be provided for live orders after courier and fulfilment arrangements are confirmed. No delivery estimate is currently available.</li>
+                    <li><strong className="font-semibold text-elan-ink">Shipping charges:</strong> Any applicable charges are not yet confirmed and would be shown before payment for a live order.</li>
+                    <li><strong className="font-semibold text-elan-ink">Tracking:</strong> Tracking may be provided for live shipments where supported by the courier selected for fulfilment.</li>
+                    <li><strong className="font-semibold text-elan-ink">Delivery issues:</strong> A support process for delayed, missing, incorrectly marked or damaged deliveries will be published when live delivery services are established.</li>
+                  </ul>
+                </>
+              )}
+
+              {activePolicy === 'returns' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <RotateCcw
+                      size={24}
+                      className="text-elan-sage"
+                    />
+
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">
+                      Returns Policy
+                    </h2>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    If sales become available, return requests must be submitted within 7 days of delivery and will be subject to the conditions below. The current website does not accept orders or process returns.
+                  </p>
+
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Return requests must be submitted within <strong className="font-semibold text-elan-ink">7 days of delivery</strong>.</li>
+                    <li>Products must be unused, unworn, unwashed and in their original condition.</li>
+                    <li>Original packaging, tags and hygiene seals must remain intact wherever applicable.</li>
+                    <li>Innerwear and other hygiene-sensitive products that have been opened, worn or used are not eligible for change-of-mind returns.</li>
+                    <li>Damaged, defective, incorrect or incomplete orders should be reported with supporting photographs.</li>
+                    <li>All requests are subject to verification and approval under the applicable return conditions.</li>
+                  </ul>
+                </>
+              )}
+
+              {activePolicy === 'exchanges' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <RotateCcw size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Exchange Policy</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    If sales become available, exchanges may be requested within 7 days of delivery for eligible products, subject to replacement availability. The current website does not accept orders or process exchanges.
+                  </p>
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Exchange requests must be submitted within <strong className="font-semibold text-elan-ink">7 days of delivery</strong>.</li>
+                    <li>Size exchanges may be requested for eligible products.</li>
+                    <li>Products must be unused, unwashed and in their original packaging with applicable tags and hygiene seals intact.</li>
+                    <li>Exchanges are subject to replacement size and product availability.</li>
+                    <li>If the requested replacement is unavailable, the customer will be informed about the available resolution.</li>
+                    <li>Damaged, defective or incorrect products will be reviewed separately.</li>
+                  </ul>
+                </>
+              )}
+
+              {activePolicy === 'refunds' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <CreditCard size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Refund Policy</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    For eligible purchases after live sales begin, approved refunds are intended to be issued to the original payment method, subject to payment-provider support. The current website does not accept payments or process refunds.
+                  </p>
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Refund eligibility will be assessed after a returned product or reported issue is reviewed under the final policy.</li>
+                    <li>Any refund timing will depend on the payment provider and the customer’s bank; no processing period has been confirmed.</li>
+                    <li>How shipping or other charges are treated in a refund remains to be confirmed before live sales.</li>
+                  </ul>
+                </>
+              )}
+
+              {activePolicy === 'cancellations' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <RotateCcw size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Cancellation Policy</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Cancellation rules are not yet confirmed. Before live orders begin, the store will publish whether and how requests can be made, including any deadline, fulfilment-status limitation and approved refund process.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    The website does not currently accept or process real orders or cancellations.
+                  </p>
+                </>
+              )}
+
+              {activePolicy === 'privacy' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <LockKeyhole
+                      size={24}
+                      className="text-elan-sage"
+                    />
+
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">
+                      Privacy Policy
+                    </h2>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    24|27 ÉLAN respects customer privacy and aims to handle personal information responsibly.
+                  </p>
+
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    Current website features store the following information in the browser or account database:
+                  </p>
+
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Cart and wishlist selections are saved in this browser.</li>
+                    <li>For signed-in accounts, account details, saved cart and wishlist data, and saved addresses are stored by the service.</li>
+                    <li>Contact inquiry details and consented newsletter email addresses are stored by the service. Inquiries are not emailed or routed to a support team, and newsletter emails are not sent.</li>
+                    <li>The demo checkout form does not submit the entered delivery details or create an order.</li>
+                  </ul>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Account information is used for account and saved-shopping features. Contact and newsletter submissions are recorded for review.
+                  </p>
+
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>The current checkout does not request or submit online payment credentials.</li>
+                  </ul>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Do not share passwords, OTPs or other confidential authentication details through website forms. Delivery and billing data practices for live commercial operations have not yet been published.
+                  </p>
+
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    A complete privacy notice, including confirmed data retention periods, service providers and customer rights, will be published before live commercial operations.
+                  </p>
+                </>
+              )}
+
+              {activePolicy === 'terms' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <FileText
+                      size={24}
+                      className="text-elan-sage"
+                    />
+
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">
+                      Terms & Conditions
+                    </h2>
+                  </div>
+
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    These terms describe intended conditions for future live operations and remain subject to confirmation. The current demo does not accept or process real orders or payments.
+                  </p>
+
+                  <ul className="mt-5 list-disc space-y-3 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Product descriptions, images, prices and availability are subject to confirmation.</li>
+                    <li>Product colours may vary slightly depending on screen settings.</li>
+                    <li>If live ordering is enabled, orders will be subject to successful online payment, stock availability and order confirmation.</li>
+                    <li>Customers placing a live order will need to provide accurate contact and delivery details.</li>
+                    <li>Website content, branding, images and other materials may not be copied or misused without permission.</li>
+                    <li>Applicable consumer protection and other laws will govern customer transactions.</li>
+                    <li>These terms will be updated when the store’s commercial operations and policies are finalized.</li>
+                  </ul>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Online payments are planned for future live operations but are not currently available on this website.
+                  </p>
+                </>
+              )}
+
+              {activePolicy === 'support' && (
+                <>
+                  <div className="flex items-center gap-3">
+                    <MessageSquare size={24} className="text-elan-sage" />
+                    <h2 className="font-display text-2xl font-medium text-elan-ink">Customer Support Policy</h2>
+                  </div>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Support channels for live operations are being confirmed and are not currently published.
+                  </p>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    Once support is available, customers will be able to request assistance with:
+                  </p>
+                  <ul className="mt-3 list-disc space-y-2 pl-5 text-sm leading-7 text-elan-muted">
+                    <li>Product information and availability.</li>
+                    <li>Shipping and delivery questions.</li>
+                    <li>Return and exchange requests.</li>
+                    <li>Refund and cancellation enquiries.</li>
+                    <li>Website-related issues.</li>
+                  </ul>
+                  <p className="mt-5 text-sm leading-7 text-elan-muted">
+                    For a future support request, include the order reference, registered contact details and a clear description of the issue. Do not send sensitive authentication or payment information.
+                  </p>
+                  <p className="mt-4 text-sm leading-7 text-elan-muted">
+                    Support contact details and operating hours will be published once officially confirmed.
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* Bottom Help */}
+        <div className="mt-12 rounded-2xl border border-[#E8E1D7] bg-white p-6 text-center sm:p-8">
+          <CheckCircle2
+            size={26}
+            className="mx-auto text-elan-sage"
+          />
+
+          <h3 className="mt-3 font-display text-xl font-medium text-elan-ink">
+            Explore with Confidence
+          </h3>
+
+          <p className="mx-auto mt-2 max-w-xl text-xs leading-6 text-elan-muted">
+            Browse the collections, compare products and review sizing information.
+          </p>
+        </div>
       </Container>
     </div>
   );
