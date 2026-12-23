@@ -1,4 +1,3 @@
-```tsx
 import { lazy, Suspense, useEffect } from 'react';
 import {
     HashRouter,
