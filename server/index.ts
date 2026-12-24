@@ -124,20 +124,8 @@ if (process.env.NODE_ENV === 'production') {
       return;
     }
     next();
-if (process.env.NODE_ENV === 'production') {
-  const frontendPath = resolve(process.cwd(), 'dist');
-
-  app.use(express.static(frontendPath));
-
-  app.use((req, res, next) => {
-    if (req.method === 'GET' && req.accepts('html')) {
-      res.sendFile(resolve(frontendPath, 'index.html'));
-      return;
-    }
-    next();
   });
 }
-
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: 'API route not found.' });
