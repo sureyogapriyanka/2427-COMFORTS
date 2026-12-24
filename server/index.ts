@@ -112,17 +112,21 @@ apiRouter.use((_req, res) => {
 app.use('/api', apiRouter);
 app.use(`${PREVIEW_BASE_PATH}/api`, apiRouter);
 
+
 if (process.env.NODE_ENV === 'production') {
   const frontendPath = resolve(process.cwd(), 'dist');
-  app.use(PREVIEW_BASE_PATH, express.static(frontendPath));
-  app.use(PREVIEW_BASE_PATH, (req, res, next) => {
-    if (req.method !== 'GET') {
-      next();
+
+  app.use(express.static(frontendPath));
+
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && req.accepts('html')) {
+      res.sendFile(resolve(frontendPath, 'index.html'));
       return;
     }
-    res.sendFile(resolve(frontendPath, 'index.html'));
+    next();
   });
 }
+
 
 app.use((_req, res) => {
   res.status(404).json({ success: false, message: 'API route not found.' });
