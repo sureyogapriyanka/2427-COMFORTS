@@ -275,12 +275,12 @@ export function Footer() {
                 className="shrink-0 text-elan-gold"
               />
 
-              <Link
-                to="/contact#contact"
-                className="transition-colors hover:text-elan-ivory"
-              >
-                Get in touch with our team
-              </Link>
+              <a
+  href="mailto:support@2427elan.com"
+  className="transition-colors hover:text-elan-ivory"
+>
+  support@2427elan.com
+</a>
             </div>
           </div>
 
